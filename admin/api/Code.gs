@@ -294,9 +294,10 @@ const CERT_COPY = {
     emailSubject: 'Ditt donationsintyg — Alsalam Center I Helsingborg',
     emailBody: function (name, x, y) {
       return '<p>Assalamu alaykum ' + name + '!</p>'
-        + '<p>Tack för din generösa gåva på <strong>' + x + ' kr</strong> till Alsalam Center I Helsingborg, motsvarande <strong>' + y + ' m²</strong> av Folkets Hus-byggnaden.</p>'
+        + '<p>Tack för din generösa gåva på <strong>' + x + ' kr</strong> till Alsalam Center I Helsingborg, motsvarande <strong>' + y + ' m²</strong> av moskén.</p>'
         + '<p>Bifogat finns ditt donationsintyg som PDF. Må Allah belöna dig för ditt bidrag.</p>'
-        + '<p>Med varma hälsningar,<br>Alsalam Center I Helsingborg<br>Org.nr 802513-6808 · Södergatan 65–67, 252 25 Helsingborg<br>info@alsalamcenter.se</p>';
+        + '<p>Har du fler frågor är du välkommen att skriva till <a href="mailto:info@alsalamcenter.se">info@alsalamcenter.se</a>.</p>'
+        + '<p>Med varma hälsningar,<br>Alsalam Center I Helsingborg<br>Södergatan 65–67, 252 25 Helsingborg</p>';
     }
   },
   en: {
@@ -310,9 +311,10 @@ const CERT_COPY = {
     emailSubject: 'Your donation certificate — Alsalam Center I Helsingborg',
     emailBody: function (name, x, y) {
       return '<p>Assalamu alaykum ' + name + '!</p>'
-        + '<p>Thank you for your generous donation of <strong>' + x + ' SEK</strong> to Alsalam Center I Helsingborg, corresponding to <strong>' + y + ' m²</strong> of the Folkets Hus building.</p>'
+        + '<p>Thank you for your generous donation of <strong>' + x + ' SEK</strong> to Alsalam Center I Helsingborg, corresponding to <strong>' + y + ' m²</strong> of the mosque.</p>'
         + '<p>Please find your donation certificate attached as a PDF. May Allah reward you for your contribution.</p>'
-        + '<p>With warm regards,<br>Alsalam Center I Helsingborg<br>Org.nr 802513-6808 · Södergatan 65–67, 252 25 Helsingborg<br>info@alsalamcenter.se</p>';
+        + '<p>If you have any further questions, please write to <a href="mailto:info@alsalamcenter.se">info@alsalamcenter.se</a>.</p>'
+        + '<p>With warm regards,<br>Alsalam Center I Helsingborg<br>Södergatan 65–67, 252 25 Helsingborg</p>';
     }
   },
   ar: {
@@ -327,9 +329,10 @@ const CERT_COPY = {
     emailBody: function (name, x, y) {
       return '<div dir="rtl">'
         + '<p>السلام عليكم ورحمة الله ' + name + '!</p>'
-        + '<p>شكراً لتبرعكم الكريم بمبلغ <strong>' + x + ' كرونة سويدية</strong> لAlsalam Center I Helsingborg، بما يعادل <strong>' + y + ' م²</strong> من مبنى بيت الشعب (Folkets Hus).</p>'
-        + '<p>مرفق شهادة التبرع الخاصة بكم بصيغة PDF. تقبل الله منكم وأجزل لكم الأجر.</p>'
-        + '<p>مع أطيب التحيات،<br>Alsalam Center I Helsingborg<br>رقم المنظمة 802513-6808 · Södergatan 65–67, 252 25 Helsingborg<br>info@alsalamcenter.se</p>'
+        + '<p>شكراً لتبرعكم الكريم بمبلغ <strong>' + x + ' كرونة سويدية</strong> لـ Alsalam Center I Helsingborg، بما يعادل <strong>' + y + ' م²</strong> من المسجد.</p>'
+        + '<p>هذه شهادة التبرع الخاصة بكم بصيغة PDF.<br>تقبل الله منكم وأجزل لكم الأجر.</p>'
+        + '<p>لأي استفسارات أخرى، يرجى مراسلتنا على <a href="mailto:info@alsalamcenter.se" dir="ltr">info@alsalamcenter.se</a></p>'
+        + '<p>Alsalam Center I Helsingborg<br>Södergatan 65–67, 252 25 Helsingborg</p>'
         + '</div>';
     }
   },
@@ -344,9 +347,10 @@ const CERT_COPY = {
     emailSubject: 'Shahaadada deeqdaada — Alsalam Center I Helsingborg',
     emailBody: function (name, x, y) {
       return '<p>Assalaamu calaykum ' + name + '!</p>'
-        + '<p>Waad ku mahadsan tahay deeqdaada qiimaha leh ee <strong>' + x + ' SEK</strong> ee Alsalam Center I Helsingborg, taas oo u dhiganta <strong>' + y + ' m²</strong> ee dhismaha Folkets Hus.</p>'
+        + '<p>Waad ku mahadsan tahay deeqdaada qiimaha leh ee <strong>' + x + ' SEK</strong> ee Alsalam Center I Helsingborg, taas oo u dhiganta <strong>' + y + ' m²</strong> oo ka mid ah masjidka.</p>'
         + '<p>Shahaadadaada deeqda oo PDF ah ayaa lifaaqan. Allaah ha kaa ajiibo deeqdaada.</p>'
-        + '<p>Mahadnaq,<br>Alsalam Center I Helsingborg<br>Org.nr 802513-6808 · Södergatan 65–67, 252 25 Helsingborg<br>info@alsalamcenter.se</p>';
+        + '<p>Wixii su\'aalo dheeraad ah, fadlan noogu soo qor <a href="mailto:info@alsalamcenter.se">info@alsalamcenter.se</a>.</p>'
+        + '<p>Mahadnaq,<br>Alsalam Center I Helsingborg<br>Södergatan 65–67, 252 25 Helsingborg</p>';
     }
   },
   sq: {
@@ -360,16 +364,20 @@ const CERT_COPY = {
     emailSubject: 'Certifikata juaj e donacionit — Alsalam Center I Helsingborg',
     emailBody: function (name, x, y) {
       return '<p>Selam alejkum ' + name + '!</p>'
-        + '<p>Faleminderit për donacionin tuaj bujar prej <strong>' + x + ' SEK</strong> për Alsalam Center I Helsingborg, që korrespondon me <strong>' + y + ' m²</strong> të ndërtesës Folkets Hus.</p>'
+        + '<p>Faleminderit për donacionin tuaj bujar prej <strong>' + x + ' SEK</strong> për Alsalam Center I Helsingborg, që korrespondon me <strong>' + y + ' m²</strong> të xhamisë.</p>'
         + '<p>Certifikata juaj e donacionit gjendet bashkangjitur si PDF. Allahu ju shpërbleftë për kontributin tuaj.</p>'
-        + '<p>Me respekt,<br>Alsalam Center I Helsingborg<br>Org.nr 802513-6808 · Södergatan 65–67, 252 25 Helsingborg<br>info@alsalamcenter.se</p>';
+        + '<p>Për çdo pyetje tjetër, na shkruani në <a href="mailto:info@alsalamcenter.se">info@alsalamcenter.se</a>.</p>'
+        + '<p>Me respekt,<br>Alsalam Center I Helsingborg<br>Södergatan 65–67, 252 25 Helsingborg</p>';
     }
   }
 };
 
 function fmtAmount(lang, amount) {
   const n = Math.round(amount * 100) / 100;
-  const s = n.toLocaleString(lang === 'en' ? 'en-US' : 'sv-SE', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  // Arabic uses comma grouping ("3,000"): a space between digit groups splits
+  // the number in right-to-left text, so it displayed as "000 3".
+  const locale = (lang === 'en' || lang === 'ar') ? 'en-US' : 'sv-SE';
+  const s = n.toLocaleString(locale, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   return String(s).replace(/ /g, ' ');
 }
 
@@ -587,8 +595,14 @@ function buildPictureCertificateHtml(lang, name, bg, m, x) {
   const px = function (v) { return Math.round(v * k); };
   const arabicFont = "'Noto Naskh Arabic','Geeza Pro','Segoe UI',Tahoma,sans-serif";
   const latinFont = "'Segoe UI','Open Sans',Arial,sans-serif";
-  const layer = function (y, text, cls, extra) {
-    return '<div class="layer ' + cls + '" style="bottom:' + px(y) + 'px;' + (extra || '') + '">' + escHtml(text) + '</div>';
+  // Positions are measured from the BOTTOM of the picture (same numbers as the
+  // preview), but the PDF converter does not place `bottom:` reliably — the
+  // text came out too high. It does place `top:` correctly (the background
+  // image uses it), so convert: top = picture height − bottom − line box
+  // height (line-height 1.2 × font size). Same spot as the browser preview.
+  const layer = function (y, size, text, cls, extra) {
+    const top = bg.height - px(y) - Math.round(px(size) * 1.2);
+    return '<div class="layer ' + cls + '" style="top:' + top + 'px;' + (extra || '') + '">' + escHtml(text) + '</div>';
   };
   return '<!DOCTYPE html><html lang="' + lang + '" dir="' + dir + '"><head><meta charset="utf-8">'
     + '<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">'
@@ -608,11 +622,11 @@ function buildPictureCertificateHtml(lang, name, bg, m, x) {
     + ' font-family:' + (c.rtl ? "'Amiri','Noto Naskh Arabic','Geeza Pro',serif" : "'Aref Ruqaa','Amiri',serif") + '; }'
     + '</style></head><body>'
     + '<img class="bg" src="' + bg.dataUri + '">'
-    + layer(CERT_PIC_POS.title, c.title, 't-title')
-    + layer(CERT_PIC_POS.name, name, 't-name')
-    + layer(CERT_PIC_POS.dua1, c.dua1(m), 't-dua')
-    + layer(CERT_PIC_POS.dua2, c.dua2(x), 't-dua')
-    + layer(CERT_PIC_POS.thanks, c.thanks, 't-thanks', c.thanksSize ? 'font-size:' + px(c.thanksSize) + 'px;' : '')
+    + layer(CERT_PIC_POS.title, CERT_PIC_FONT.title, c.title, 't-title')
+    + layer(CERT_PIC_POS.name, CERT_PIC_FONT.name, name, 't-name')
+    + layer(CERT_PIC_POS.dua1, CERT_PIC_FONT.dua, c.dua1(m), 't-dua')
+    + layer(CERT_PIC_POS.dua2, CERT_PIC_FONT.dua, c.dua2(x), 't-dua')
+    + layer(CERT_PIC_POS.thanks, c.thanksSize || CERT_PIC_FONT.thanks, c.thanks, 't-thanks', c.thanksSize ? 'font-size:' + px(c.thanksSize) + 'px;' : '')
     + '</body></html>';
 }
 
