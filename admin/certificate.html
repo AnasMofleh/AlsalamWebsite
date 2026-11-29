@@ -95,51 +95,31 @@
         }
         .cert-lang-chip[data-lang="ar"] { font-family: 'Noto Naskh Arabic', sans-serif; }
 
-        .cert-preview-wrap { margin-top: 20px; }
-        .cert-preview-sheet {
-            max-width: 640px; margin: 0 auto; aspect-ratio: 210 / 297;
-            border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;
+        .cert-preview-note { color: #4b5f52; font-size: .9rem; margin: -8px 0 0; }
+        .cert-preview-wrap { margin-top: 16px; }
+        /* The certificate canvas (drawn at full picture resolution, shown scaled) */
+        .cert-canvas {
+            display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto;
+            border: 1px solid #dee2e6; border-radius: 8px;
             background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,0.08);
-            display: flex;
         }
-        /* Picture-based certificate: background image with text layers at
-           pixel offsets measured from the BOTTOM of the picture. */
-        .cert-preview-sheet.has-picture { aspect-ratio: auto; display: block; }
-        .cert-preview-canvas {
-            position: relative; width: 100%; overflow: hidden; background: #fff;
+        .cert-preview-error {
+            max-width: 640px; margin: 0 auto; padding: 40px 20px; text-align: center;
+            border-radius: 8px; background: #fdecea; color: #a33; font-weight: 600;
         }
-        .cert-preview-canvas img.cert-bg {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-        }
-        .cert-layer {
-            position: absolute; left: 9%; right: 9%; text-align: center; margin: 0;
-            line-height: 1.2;
-            font-family: 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
-        }
-        .cert-preview-sheet .cert-frame {
-            flex: 1; margin: 10px; border: 3px solid #15546F; border-radius: 8px;
-            padding: 24px 20px; text-align: center; overflow: auto;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            font-family: 'Segoe UI', 'Open Sans', sans-serif; color: #123b4a;
-        }
-        .cert-preview-sheet[dir="rtl"] .cert-frame { font-family: 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif; }
-        .cert-emblem { font-size: .85rem; letter-spacing: 5px; color: #15546F; font-weight: 700; margin-bottom: 14px; }
-        .cert-frame h1 { font-size: clamp(1.2rem, 3.4vw, 1.8rem); color: #15546F; margin: 0 0 12px; font-weight: 800; }
-        .cert-lead { font-size: .85rem; color: #4a6572; margin: 0 0 8px; }
-        .cert-name { font-size: clamp(1.1rem, 3vw, 1.6rem); font-weight: 800; margin: 0 0 12px; }
-        .cert-amount { font-size: .95rem; margin: 0 0 4px; }
-        .cert-sqm { font-size: .9rem; color: #1a6b8a; font-weight: 700; margin: 0 0 10px; }
-        .cert-campaign { font-size: .8rem; max-width: 420px; margin: 0 0 12px; }
-        .cert-org { font-size: .72rem; line-height: 1.6; color: #4a6572; margin: 0 0 10px; }
-        .cert-date { font-size: .75rem; margin: 0 0 14px; }
-        .cert-sign { font-size: .7rem; color: #4a6572; }
 
+        .cert-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
         .admin-submit-btn {
             background: var(--admin-primary); color: #fff; border: none;
             border-radius: 14px; padding: 14px 28px; font-size: 1rem; font-weight: 700;
-            cursor: pointer; width: 100%; margin-top: 18px;
+            cursor: pointer; flex: 2 1 220px;
         }
-        .admin-submit-btn:disabled { opacity: .55; cursor: not-allowed; }
+        .admin-secondary-btn {
+            background: #fff; color: var(--admin-primary); border: 2px solid var(--admin-primary);
+            border-radius: 14px; padding: 12px 24px; font-size: 1rem; font-weight: 700;
+            cursor: pointer; flex: 1 1 160px;
+        }
+        .admin-submit-btn:disabled, .admin-secondary-btn:disabled { opacity: .55; cursor: not-allowed; }
 
         .admin-feedback {
             margin-top: 14px; padding: 14px 18px; border-radius: 14px;
@@ -158,7 +138,7 @@
         @media print {
             .cert-toolbar, .admin-card.cert-chrome, #header-placeholder, #contact-us-placeholder,
             .back-to-top, .lang-fab { display: none !important; }
-            .cert-preview-sheet { box-shadow: none; border: none; max-width: none; aspect-ratio: auto; height: auto; }
+            .cert-canvas { box-shadow: none; border: none; max-width: none; }
         }
     </style>
 </head>
@@ -213,22 +193,22 @@
         <!-- Live preview -->
         <div class="admin-card cert-chrome">
             <h5><i class="fas fa-eye me-2"></i> Förhandsgranskning</h5>
+            <p class="cert-preview-note">Det här är exakt den PDF som skickas.</p>
             <div class="cert-preview-wrap">
-                <div class="cert-preview-sheet" id="cert-preview-sheet" dir="ltr">
-                    <div class="cert-preview-canvas" id="cert-preview-canvas" style="display:none;">
-                        <img class="cert-bg" id="cert-bg-img" src="img/certificate_background.png" alt="Certifikatbakgrund">
-                        <div class="cert-layer" id="cert-layer-title"></div>
-                        <div class="cert-layer" id="cert-layer-name"></div>
-                        <div class="cert-layer" id="cert-layer-dua1"></div>
-                        <div class="cert-layer" id="cert-layer-dua2"></div>
-                        <div class="cert-layer" id="cert-layer-thanks"></div>
-                    </div>
-                    <div class="cert-frame" id="cert-preview-frame"></div>
+                <!-- The certificate itself: the emailed PDF is made from this canvas -->
+                <canvas class="cert-canvas" id="cert-canvas" width="2918" height="1965" role="img" aria-label="Certifikat"></canvas>
+                <div class="cert-preview-error" id="cert-preview-error" style="display:none;">
+                    Certifikatbilden kunde inte laddas — ladda om sidan.
                 </div>
             </div>
-            <button class="admin-submit-btn" id="cert-send-btn" onclick="handleSendCertificate()">
-                <i class="fas fa-paper-plane me-2"></i> Skicka certifikat
-            </button>
+            <div class="cert-actions">
+                <button type="button" class="admin-secondary-btn" id="cert-download-btn" onclick="handleDownloadPdf()">
+                    <i class="fas fa-file-pdf me-2"></i> Ladda ner PDF
+                </button>
+                <button type="button" class="admin-submit-btn" id="cert-send-btn" onclick="handleSendCertificate()">
+                    <i class="fas fa-paper-plane me-2"></i> Skicka certifikat
+                </button>
+            </div>
             <div class="admin-feedback" id="cert-feedback"></div>
         </div>
 
@@ -250,6 +230,8 @@
     <script src="lib/easing/easing.min.js"></script>
     <script src="lib/waypoints/waypoints.min.js"></script>
     <script src="lib/owlcarousel/owl.carousel.min.js"></script>
+    <!-- Turns the certificate preview into the PDF that is emailed -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <!-- Template Javascript -->
     <script src="js/main.js"></script>
@@ -278,105 +260,13 @@
         var PASSWORD_KEY = 'alsalam_admin_password';
         var HISTORY_KEY = 'alsalam_certificate_sent';
 
-        // ── 5-language certificate copy ─────────────────────────────
-        var L = {
-            sv: {
-                title: 'Donationsintyg',
-                presented: 'Detta intyg tilldelas',
-                amountLine: function (x) { return 'som ett varmt tack för en generös gåva på ' + x + ' kr'; },
-                sqmLine: function (y) { return 'motsvarande ' + y + ' m² av Folkets Hus-byggnaden'; },
-                campaign: 'till stöd för kampanjen att köpa Folkets Hus i Helsingborg',
-                dateLabel: 'Helsingborg, den',
-                months: ['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'],
-                emailSubject: 'Ditt donationsintyg — Alsalam Center I Helsingborg',
-                emailBody: function (name, x, y) {
-                    return '<p>Assalamu alaykum ' + name + '!</p>'
-                        + '<p>Tack för din generösa gåva på <strong>' + x + ' kr</strong> till Alsalam Center I Helsingborg, motsvarande <strong>' + y + ' m²</strong> av moskén.</p>'
-                        + '<p>Bifogat finns ditt donationsintyg som PDF. Må Allah belöna dig för ditt bidrag.</p>'
-                        + '<p>Har du fler frågor är du välkommen att skriva till <a href="mailto:info@alsalamcenter.se">info@alsalamcenter.se</a>.</p>'
-                        + '<p>Med varma hälsningar,<br>Alsalam Center I Helsingborg<br>Södergatan 65–67, 252 25 Helsingborg</p>';
-                }
-            },
-            en: {
-                title: 'Certificate of Donation',
-                presented: 'This certificate is presented to',
-                amountLine: function (x) { return 'in grateful recognition of a generous donation of ' + x + ' SEK'; },
-                sqmLine: function (y) { return 'corresponding to ' + y + ' m² of the Folkets Hus building'; },
-                campaign: 'in support of the campaign to purchase Folkets Hus in Helsingborg',
-                dateLabel: 'Helsingborg,',
-                months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
-                emailSubject: 'Your donation certificate — Alsalam Center I Helsingborg',
-                emailBody: function (name, x, y) {
-                    return '<p>Assalamu alaykum ' + name + '!</p>'
-                        + '<p>Thank you for your generous donation of <strong>' + x + ' SEK</strong> to Alsalam Center I Helsingborg, corresponding to <strong>' + y + ' m²</strong> of the mosque.</p>'
-                        + '<p>Please find your donation certificate attached as a PDF. May Allah reward you for your contribution.</p>'
-                        + '<p>If you have any further questions, please write to <a href="mailto:info@alsalamcenter.se">info@alsalamcenter.se</a>.</p>'
-                        + '<p>With warm regards,<br>Alsalam Center I Helsingborg<br>Södergatan 65–67, 252 25 Helsingborg</p>';
-                }
-            },
-            ar: {
-                title: 'شهادة تبرع',
-                presented: 'تُمنح هذه الشهادة إلى',
-                amountLine: function (x) { return 'تقديراً وعرفاناً لتبرعٍ كريم بمبلغ ' + x + ' كرونة سويدية'; },
-                sqmLine: function (y) { return 'بما يعادل ' + y + ' م² من مبنى بيت الشعب (Folkets Hus)'; },
-                campaign: 'دعماً لحملة شراء مبنى بيت الشعب (Folkets Hus) في هلسينغبوري',
-                dateLabel: 'هلسينغبوري، بتاريخ',
-                months: ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
-                emailSubject: 'شهادة التبرع الخاصة بك — Alsalam Center I Helsingborg',
-                emailBody: function (name, x, y) {
-                    return '<div dir="rtl">'
-                        + '<p>السلام عليكم ورحمة الله ' + name + '!</p>'
-                        + '<p>شكراً لتبرعكم الكريم بمبلغ <strong>' + x + ' كرونة سويدية</strong> لـ Alsalam Center I Helsingborg، بما يعادل <strong>' + y + ' م²</strong> من المسجد.</p>'
-                        + '<p>هذه شهادة التبرع الخاصة بكم بصيغة PDF.<br>تقبل الله منكم وأجزل لكم الأجر.</p>'
-                        + '<p>لأي استفسارات أخرى، يرجى مراسلتنا على <a href="mailto:info@alsalamcenter.se" dir="ltr">info@alsalamcenter.se</a></p>'
-                        + '<p>Alsalam Center I Helsingborg<br>Södergatan 65–67, 252 25 Helsingborg</p>'
-                        + '</div>';
-                }
-            },
-            so: {
-                title: 'Shahaadada Deeqda',
-                presented: 'Shahaadadan waxaa la siiyay',
-                amountLine: function (x) { return 'si mahadnaq ah deeq furan oo dhan ' + x + ' SEK'; },
-                sqmLine: function (y) { return 'taas oo u dhiganta ' + y + ' m² oo ka mid ah dhismaha Folkets Hus'; },
-                campaign: 'iyadoo lagu taageerayo ololaha iibashada dhismaha Folkets Hus ee Helsingborg',
-                dateLabel: 'Helsingborg, taariikhda',
-                months: ['Janaayo','Febraayo','Maarso','Abriil','Maajo','Juun','Luulyo','Agoosto','Sebtembar','Oktoobar','Nofembar','Disembar'],
-                emailSubject: 'Shahaadada deeqdaada — Alsalam Center I Helsingborg',
-                emailBody: function (name, x, y) {
-                    return '<p>Assalaamu calaykum ' + name + '!</p>'
-                        + '<p>Waad ku mahadsan tahay deeqdaada qiimaha leh ee <strong>' + x + ' SEK</strong> ee Alsalam Center I Helsingborg, taas oo u dhiganta <strong>' + y + ' m²</strong> oo ka mid ah masjidka.</p>'
-                        + '<p>Shahaadadaada deeqda oo PDF ah ayaa lifaaqan. Allaah ha kaa ajiibo deeqdaada.</p>'
-                        + '<p>Wixii su\'aalo dheeraad ah, fadlan noogu soo qor <a href="mailto:info@alsalamcenter.se">info@alsalamcenter.se</a>.</p>'
-                        + '<p>Mahadnaq,<br>Alsalam Center I Helsingborg<br>Södergatan 65–67, 252 25 Helsingborg</p>';
-                }
-            },
-            sq: {
-                title: 'Certifikatë Donacioni',
-                presented: 'Kjo certifikatë i jepet',
-                amountLine: function (x) { return 'në shenjë mirënjohjeje për një donacion bujar prej ' + x + ' SEK'; },
-                sqmLine: function (y) { return 'që korrespondon me ' + y + ' m² të ndërtesës Folkets Hus'; },
-                campaign: 'në mbështetje të fushatës për blerjen e ndërtesës Folkets Hus në Helsingborg',
-                dateLabel: 'Helsingborg, më',
-                months: ['janar','shkurt','mars','prill','maj','qershor','korrik','gusht','shtator','tetor','nëntor','dhjetor'],
-                emailSubject: 'Certifikata juaj e donacionit — Alsalam Center I Helsingborg',
-                emailBody: function (name, x, y) {
-                    return '<p>Selam alejkum ' + name + '!</p>'
-                        + '<p>Faleminderit për donacionin tuaj bujar prej <strong>' + x + ' SEK</strong> për Alsalam Center I Helsingborg, që korrespondon me <strong>' + y + ' m²</strong> të xhamisë.</p>'
-                        + '<p>Certifikata juaj e donacionit gjendet bashkangjitur si PDF. Allahu ju shpërbleftë për kontributin tuaj.</p>'
-                        + '<p>Për çdo pyetje tjetër, na shkruani në <a href="mailto:info@alsalamcenter.se">info@alsalamcenter.se</a>.</p>'
-                        + '<p>Me respekt,<br>Alsalam Center I Helsingborg<br>Södergatan 65–67, 252 25 Helsingborg</p>';
-                }
-            }
-        };
-
         // ── Picture-based certificate (background image + fixed positions) ──
-        // Text offsets are measured in pixels from the BOTTOM of the picture.
-        // The picture lives at img/certificate_background.png — replace that file to
-        // change the design without touching this code. Until the file exists,
-        // the classic styled certificate is shown instead.
+        // The picture lives at img/certificate_background.png — replace that file
+        // to change the design without touching this code.
         // Positions and font sizes are in pixels of the ORIGINAL picture
-        // (2918 × 1965) and are scaled to the preview width.
-        var PIC_POS = { title: 1128, name: 820, dua1: 525, dua2: 425, thanks: 265 };
+        // (2918 × 1965); each position is the distance from the BOTTOM of the
+        // picture to the bottom of that line's box (1.2 × font size).
+        var PIC_POS = { title: 1168, name: 820, dua1: 525, dua2: 425, thanks: 305 };
         var PIC_FONT = { title: 70, name: 118, dua: 60, thanks: 78 };
         var PIC_COPY = {
           ar: {
@@ -435,12 +325,11 @@
         var $email = document.getElementById('cert-email');
         var $amount = document.getElementById('cert-amount');
         var $sqm = document.getElementById('cert-sqm');
-        var $previewSheet = document.getElementById('cert-preview-sheet');
-        var $previewFrame = document.getElementById('cert-preview-frame');
-        var $previewCanvas = document.getElementById('cert-preview-canvas');
-        var $certBgImg = document.getElementById('cert-bg-img');
+        var $canvas = document.getElementById('cert-canvas');
+        var $previewError = document.getElementById('cert-preview-error');
         var $feedback = document.getElementById('cert-feedback');
         var $sendBtn = document.getElementById('cert-send-btn');
+        var $downloadBtn = document.getElementById('cert-download-btn');
         var $history = document.getElementById('cert-history');
 
         function esc(s) {
@@ -470,97 +359,156 @@
             return s;
         }
 
-        function localizedDate(lang) {
-            var d = new Date();
-            var m = L[lang].months[d.getMonth()];
-            var day = d.getDate();
-            if (lang === 'ar') {
-                return L[lang].dateLabel + ' ' + day + ' ' + m + ' ' + d.getFullYear();
+        // ── Drawing ────────────────────────────────────────────────
+        // The preview canvas IS the certificate: it is drawn at the picture's
+        // full resolution, and the PDF that is emailed is made from this same
+        // canvas — the donor gets exactly what the preview shows.
+        var FONT_ARABIC = "'Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif";
+        var FONT_LATIN = "'Segoe UI','Open Sans',sans-serif";
+        var FONT_NAME = "'Playfair Display','Amiri','Noto Naskh Arabic',serif"; // Playfair for Latin letters, Amiri for Arabic
+        var FONT_THANKS_AR = "'Amiri','Noto Naskh Arabic',serif";                // Islamic-style calligraphy
+        var FONT_THANKS_LATIN = "'Aref Ruqaa','Amiri',serif";
+
+        // Web fonts used only on a canvas are not downloaded until asked for, and
+        // Google Fonts splits each font into one file per alphabet — the sample
+        // text makes the browser fetch every part we draw with.
+        var FONT_SAMPLE = 'جزاكم الله خيراً ٫ Aa Åäö Ëë Çç 0123456789';
+        var fontsReady = (document.fonts && document.fonts.load)
+            ? Promise.all([
+                '700 70px "Noto Naskh Arabic"', '400 60px "Noto Naskh Arabic"',
+                '700 118px "Playfair Display"', 'italic 700 118px "Playfair Display"',
+                '700 118px Amiri', '700 78px "Aref Ruqaa"',
+                '700 70px "Open Sans"', '500 60px "Open Sans"'
+            ].map(function (f) { return document.fonts.load(f, FONT_SAMPLE).catch(function () {}); }))
+            : Promise.resolve();
+        // Redraw whenever another font file arrives (e.g. letters in a donor's
+        // name that the sample did not cover).
+        if (document.fonts && document.fonts.addEventListener) {
+            document.fonts.addEventListener('loadingdone', function () { renderPreview(); });
+        }
+
+        // Background picture (same origin, so the canvas can be exported).
+        var bgImg = new Image();
+        var bgReady = false;
+        var bgFailed = false;
+        var bgLoaded = new Promise(function (resolve, reject) {
+            bgImg.onload = function () { bgReady = true; renderPreview(); resolve(); };
+            bgImg.onerror = function () {
+                bgFailed = true;
+                $canvas.style.display = 'none';
+                $previewError.style.display = 'block';
+                reject(new Error('background'));
+            };
+        });
+        bgLoaded.catch(function () {}); // reported through bgFailed
+        bgImg.src = 'img/certificate_background.png';
+
+        // One centred line. `bottom` = distance from the picture's bottom to the
+        // bottom of the line's box (1.2 × font size).
+        function drawLine(ctx, W, H, text, o) {
+            var maxW = W * 0.82;                   // 9% margin left and right
+            var size = o.size;
+            var font = function (s) { return (o.italic ? 'italic ' : '') + o.weight + ' ' + s + 'px ' + o.family; };
+            ctx.font = font(size);
+            ctx.direction = o.rtl ? 'rtl' : 'ltr';
+            ctx.letterSpacing = (o.letterSpacing || 0) + 'px';
+            var m = ctx.measureText(text);
+            if (m.width > maxW) {                   // long names: shrink to fit on one line
+                size = size * maxW / m.width;
+                ctx.font = font(size);
+                m = ctx.measureText(text);
             }
-            if (lang === 'en') {
-                return L[lang].dateLabel + ' ' + m + ' ' + day + ', ' + d.getFullYear();
+            var lineH = 1.2 * size;
+            var asc = m.fontBoundingBoxAscent;
+            var desc = m.fontBoundingBoxDescent;
+            if (!(asc > 0) || !(desc >= 0)) { asc = 0.9 * size; desc = 0.25 * size; } // very old browsers
+            // Glyphs are centred in the line box by the font's ascent/descent.
+            var baseline = H - o.bottom - lineH + (lineH - asc - desc) / 2 + asc;
+            ctx.save();
+            if (o.shadow) {
+                ctx.shadowColor = o.shadow.color;
+                ctx.shadowOffsetY = o.shadow.y;
+                ctx.shadowBlur = o.shadow.blur;
             }
-            return L[lang].dateLabel + ' ' + day + ' ' + m + ' ' + d.getFullYear();
+            ctx.fillStyle = o.color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(text, W / 2, baseline);
+            ctx.restore();
         }
 
         function renderPreview() {
+            if (!bgReady) return;
             var lang = state.lang;
+            var c = PIC_COPY[lang];
+            var W = bgImg.naturalWidth;
+            var H = bgImg.naturalHeight;
+            var k = W / 2918;                       // positions follow the picture size
+            if ($canvas.width !== W) $canvas.width = W;
+            if ($canvas.height !== H) $canvas.height = H;
+            var ctx = $canvas.getContext('2d');
+            ctx.clearRect(0, 0, W, H);
+            ctx.drawImage(bgImg, 0, 0, W, H);
+
             var name = $name.value.trim() || '—';
             var amount = parseFloat($amount.value);
             var hasAmount = !isNaN(amount) && amount > 0;
+            var m = hasAmount ? fmtSqmPlain(lang, amount / 3000) : '—';
             var x = hasAmount ? fmtAmount(lang, amount) : '—';
-            var y = hasAmount ? fmtSqm(lang, amount / 3000) : '—';
+            var body = c.rtl ? FONT_ARABIC : FONT_LATIN;
 
-            if ($certBgImg && $certBgImg.naturalWidth > 0) {
-                renderPicturePreview(lang, name, hasAmount ? fmtSqmPlain(lang, amount / 3000) : '—', x);
-                return;
-            }
-
-            // Fallback: classic styled certificate (no background image yet)
-            var t = L[lang];
-            $previewCanvas.style.display = 'none';
-            $previewFrame.style.display = 'flex';
-            $previewSheet.classList.remove('has-picture');
-            $previewSheet.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-            $previewFrame.innerHTML =
-                '<div class="cert-emblem">AL-SALAM</div>'
-                + '<h1>' + esc(t.title) + '</h1>'
-                + '<p class="cert-lead">' + esc(t.presented) + '</p>'
-                + '<div class="cert-name">' + esc(name) + '</div>'
-                + '<p class="cert-amount">' + esc(t.amountLine(x)) + '</p>'
-                + '<p class="cert-sqm">' + esc(t.sqmLine(y)) + '</p>'
-                + '<p class="cert-campaign">' + esc(t.campaign) + '</p>'
-                + '<p class="cert-org">Alsalam Center I Helsingborg<br>Org.nr 802513-6808<br>Södergatan 65–67, 252 25 Helsingborg, Sverige</p>'
-                + '<p class="cert-date">' + esc(localizedDate(lang)) + '</p>'
-                + '<div class="cert-sign">________________________<br>Alsalam Center I Helsingborg</div>';
+            drawLine(ctx, W, H, c.title, {
+                bottom: PIC_POS.title * k, size: PIC_FONT.title * k,
+                family: body, weight: 700, color: '#1f4f63', rtl: c.rtl
+            });
+            drawLine(ctx, W, H, name, {
+                bottom: PIC_POS.name * k, size: PIC_FONT.name * k,
+                family: FONT_NAME, weight: 700, italic: !c.rtl, letterSpacing: c.rtl ? 0 : 1.5 * k,
+                color: '#1b4a5e', rtl: c.rtl,
+                shadow: { color: 'rgba(201,162,39,0.3)', y: 2 * k, blur: 5 * k }
+            });
+            drawLine(ctx, W, H, c.dua1(m), {
+                bottom: PIC_POS.dua1 * k, size: PIC_FONT.dua * k,
+                family: body, weight: 500, color: '#2a4f5e', rtl: c.rtl
+            });
+            drawLine(ctx, W, H, c.dua2(x), {
+                bottom: PIC_POS.dua2 * k, size: PIC_FONT.dua * k,
+                family: body, weight: 500, color: '#2a4f5e', rtl: c.rtl
+            });
+            drawLine(ctx, W, H, c.thanks, {
+                bottom: PIC_POS.thanks * k, size: (c.thanksSize || PIC_FONT.thanks) * k,
+                family: c.rtl ? FONT_THANKS_AR : FONT_THANKS_LATIN, weight: 700, color: '#a8842a', rtl: c.rtl
+            });
         }
 
-        function renderPicturePreview(lang, name, m, x) {
-            var c = PIC_COPY[lang];
-            var w = $certBgImg.naturalWidth;
-            var h = $certBgImg.naturalHeight;
-            $previewSheet.classList.add('has-picture');
-            $previewSheet.setAttribute('dir', c.rtl ? 'rtl' : 'ltr');
-            $previewFrame.style.display = 'none';
-            $previewCanvas.style.display = 'block';
-            $previewCanvas.style.aspectRatio = w + ' / ' + h;
-
-            setLayer('cert-layer-title', c.title, PIC_POS.title, PIC_FONT.title, c.rtl, 'title');
-            setLayer('cert-layer-name', name, PIC_POS.name, PIC_FONT.name, c.rtl, 'name');
-            setLayer('cert-layer-dua1', c.dua1(m), PIC_POS.dua1, PIC_FONT.dua, c.rtl, 'dua');
-            setLayer('cert-layer-dua2', c.dua2(x), PIC_POS.dua2, PIC_FONT.dua, c.rtl, 'dua');
-            setLayer('cert-layer-thanks', c.thanks, PIC_POS.thanks, c.thanksSize || PIC_FONT.thanks, c.rtl, 'thanks');
+        // ── PDF from the preview canvas ────────────────────────────
+        // Page 297 mm wide (A4 landscape width); the height follows the picture.
+        function makePdf() {
+            var W = $canvas.width;
+            var H = $canvas.height;
+            var wMm = 297;
+            var hMm = Math.round(297 * H / W * 10) / 10;
+            var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: [wMm, hMm], compress: true });
+            doc.addImage($canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, wMm, hMm);
+            return doc;
         }
 
-        function setLayer(id, text, bottomPx, sizePx, rtl, kind) {
-            var el = document.getElementById(id);
-            var scale = $previewCanvas.clientWidth / $certBgImg.naturalWidth;
-            el.textContent = text;
-            el.style.bottom = (bottomPx * scale) + 'px';
-            el.style.fontSize = (sizePx * scale) + 'px';
-            el.style.fontStyle = 'normal';
-            el.style.letterSpacing = '0';
-            el.style.textShadow = 'none';
-            if (kind === 'thanks') {
-                // Islamic-style calligraphy for every language
-                el.style.fontFamily = rtl ? "'Amiri','Noto Naskh Arabic',serif" : "'Aref Ruqaa','Amiri',serif";
-                el.style.color = '#a8842a';
-                el.style.fontWeight = '700';
-                el.style.whiteSpace = 'nowrap';
-            } else if (kind === 'name') {
-                // Elegant serif name: Playfair for Latin letters, Amiri for Arabic
-                el.style.fontFamily = "'Playfair Display','Amiri','Noto Naskh Arabic',serif";
-                el.style.fontWeight = '700';
-                el.style.fontStyle = rtl ? 'normal' : 'italic';
-                el.style.letterSpacing = (rtl ? 0 : 1.5 * scale) + 'px';
-                el.style.color = '#1b4a5e';
-                el.style.textShadow = '0 ' + (2 * scale) + 'px ' + (5 * scale) + 'px rgba(201,162,39,0.3)';
-            } else {
-                el.style.fontFamily = rtl ? "'Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif" : "'Segoe UI','Open Sans',sans-serif";
-                el.style.color = kind === 'title' ? '#1f4f63' : '#2a4f5e';
-                el.style.fontWeight = kind === 'title' ? '700' : '500';
-            }
+        // Redraws with the current form values once fonts + picture are loaded,
+        // then resolves with the PDF. Rejects with a message for the admin.
+        function buildPdf() {
+            if (bgFailed) return Promise.reject('Certifikatbilden kunde inte laddas — ladda om sidan.');
+            if (!window.jspdf) return Promise.reject('PDF-verktyget kunde inte laddas — ladda om sidan.');
+            return Promise.all([fontsReady, bgLoaded])
+                .then(function () {
+                    renderPreview();               // starts loading any font still missing…
+                    return document.fonts ? document.fonts.ready : null;
+                })
+                .then(function () {
+                    renderPreview();               // …and draws again once everything is in
+                    return makePdf();
+                });
         }
+
 
         function renderSqm() {
             var amount = parseFloat($amount.value);
@@ -633,21 +581,29 @@
 
             var origHTML = $sendBtn.innerHTML;
             $sendBtn.disabled = true;
+            $downloadBtn.disabled = true;
             $sendBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Skickar...';
+            var done = function () {
+                $sendBtn.disabled = false;
+                $downloadBtn.disabled = false;
+                $sendBtn.innerHTML = origHTML;
+            };
 
-            var params = new URLSearchParams();
-            params.append('action', 'send-certificate');
-            params.append('name', name);
-            params.append('email', email);
-            params.append('amount', String(amount));
-            params.append('lang', state.lang);
-            params.append('password', pw);
-
-            fetch(GAS_URL, { method: 'POST', body: params })
-                .then(function (r) { return r.json(); })
+            buildPdf()
+                .then(function (doc) {
+                    var params = new URLSearchParams();
+                    params.append('action', 'send-certificate');
+                    params.append('name', name);
+                    params.append('email', email);
+                    params.append('amount', String(amount));
+                    params.append('lang', state.lang);
+                    params.append('password', pw);
+                    params.append('pdf', doc.output('datauristring').split(',')[1]);
+                    return fetch(GAS_URL, { method: 'POST', body: params })
+                        .then(function (r) { return r.json(); });
+                })
                 .then(function (result) {
-                    $sendBtn.disabled = false;
-                    $sendBtn.innerHTML = origHTML;
+                    done();
                     if (result.success) {
                         feedback('Certifikatet har skickats till ' + esc(email) + '!'
                             + (result.driveWarning ? '<br><small>Observera: e-post skickad men Drive-sparning misslyckades.</small>' : ''), 'success');
@@ -664,9 +620,22 @@
                     }
                 })
                 .catch(function (err) {
-                    $sendBtn.disabled = false;
-                    $sendBtn.innerHTML = origHTML;
-                    feedback('Anslutningsfel. Försök igen.', 'error');
+                    done();
+                    // A string comes from buildPdf; anything else is a network error.
+                    feedback(typeof err === 'string' ? esc(err) : 'Anslutningsfel. Försök igen.', 'error');
+                    console.error(err);
+                });
+        };
+
+        // ── Download the exact PDF that would be sent ──────────────
+        window.handleDownloadPdf = function () {
+            clearFeedback();
+            buildPdf()
+                .then(function (doc) {
+                    doc.save('donationsintyg-' + state.lang + '.pdf');
+                })
+                .catch(function (err) {
+                    feedback(esc(typeof err === 'string' ? err : 'Kunde inte skapa PDF:en.'), 'error');
                     console.error(err);
                 });
         };
@@ -685,11 +654,8 @@
         $name.addEventListener('input', renderPreview);
         $amount.addEventListener('input', function () { renderSqm(); renderPreview(); });
 
-        $certBgImg.addEventListener('load', renderPreview);
-        $certBgImg.addEventListener('error', renderPreview);
-        window.addEventListener('resize', renderPreview);
+        fontsReady.then(renderPreview); // redraw once the web fonts have arrived
 
-        renderPreview();
         renderSqm();
         renderHistory();
     })();
