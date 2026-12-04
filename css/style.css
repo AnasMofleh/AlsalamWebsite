@@ -3313,3 +3313,63 @@ body {
     object-position: top;
   }
 }
+
+/* Share buttons (js/share.js) on /waqf and /stats */
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.share-btn {
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 1.1rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .15s ease, filter .15s ease;
+}
+.share-btn:hover,
+.share-btn:focus-visible {
+  color: #fff;
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+.share-btn:focus-visible {
+  outline: 3px solid rgba(21, 84, 111, .45);
+  outline-offset: 2px;
+}
+.share-native {
+  width: auto;
+  padding: 0 20px;
+  border-radius: 23px;
+  font-size: 1rem;
+  font-weight: 700;
+  background: #15546F;
+}
+.share-wa { background: #25D366; }
+.share-fb { background: #1877F2; }
+.share-x { background: #111; }
+.share-copy { background: #5f6b66; }
+.share-copy.copied { background: #196F15; }
+.share-status {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: .9rem;
+  font-weight: 600;
+  color: #196F15;
+}
+.share-status:empty { display: none; }
+@media (max-width: 420px) {
+  .share-row { gap: 8px; }
+  .share-btn { width: 42px; height: 42px; font-size: 1rem; }
+  .share-native { width: auto; padding: 0 16px; }
+}

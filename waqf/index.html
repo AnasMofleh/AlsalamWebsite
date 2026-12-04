@@ -130,15 +130,6 @@
 
         .waqf-accordion .accordion-button { font-weight: 700; }
         .waqf-accordion .accordion-button:not(.collapsed) { background: #eef6ee; color: #196F15; }
-        .waqf-share-row { display: flex; gap: 10px; flex-wrap: wrap; }
-        .waqf-share-btn {
-            width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center;
-            justify-content: center; color: #fff; font-size: 1.1rem; text-decoration: none;
-        }
-        .waqf-share-btn.wa { background: #25D366; }
-        .waqf-share-btn.fb { background: #1877F2; }
-        .waqf-share-btn.x  { background: #111; }
-        .waqf-share-btn.native { background: #15546F; }
     </style>
 </head>
 
@@ -411,12 +402,9 @@
                 </div>
                 <div class="mt-4">
                     <span class="text-muted" data-i18n="waqf.share-label">Dela kampanjen:</span>
-                    <div class="waqf-share-row justify-content-center mt-2">
-                        <a class="waqf-share-btn wa" href="https://wa.me/?text=Hj%C3%A4lp%20Al-Salam%20Center%20k%C3%B6pa%20Folkets%20Hus%20%E2%80%94%20https%3A%2F%2Falsalamcenter.se%2Fwaqf%2F" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                        <a class="waqf-share-btn fb" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Falsalamcenter.se%2Fwaqf%2F" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                        <a class="waqf-share-btn x" href="https://x.com/intent/post?url=https%3A%2F%2Falsalamcenter.se%2Fwaqf%2F" target="_blank" rel="noopener" aria-label="X"><i class="fab fa-x-twitter"></i></a>
-                        <button class="waqf-share-btn native border-0" id="waqf-native-share" aria-label="Dela"><i class="fas fa-share-alt"></i></button>
-                    </div>
+                    <div class="share-row mt-2" data-share-url="https://alsalamcenter.se/waqf/"
+                        data-share-text-key="share.waqf-text"
+                        data-share-text="Hjälp Alsalam Center I Helsingborg att köpa Folkets Hus – varje kvadratmeter blir en waqf."></div>
                 </div>
             </div>
         </section>
@@ -450,6 +438,7 @@
     <script src="/js/config.js"></script>
     <script src="/js/countdown.js"></script>
     <script src="js/main.js"></script>
+    <script src="/js/share.js"></script>
 
     <!-- i18n module -->
     <script type="module" src="/langugaes/js/i18n.js" defer></script>
@@ -516,20 +505,6 @@
                 } else {
                     done();
                 }
-            });
-        })();
-
-        // ── Native share (Web Share API) ──
-        (function () {
-            var btn = document.getElementById('waqf-native-share');
-            if (!btn) return;
-            if (!navigator.share) { btn.style.display = 'none'; return; }
-            btn.addEventListener('click', function () {
-                navigator.share({
-                    title: document.title,
-                    text: 'Hjälp Al-Salam Center köpa Folkets Hus — alsalamcenter.se/waqf',
-                    url: 'https://alsalamcenter.se/waqf/'
-                }).catch(function () {});
             });
         })();
 

@@ -198,6 +198,19 @@
             box-shadow: 0 10px 24px rgba(25, 111, 21, 0.2);
         }
 
+        .stats-share {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        body.theme-dark .share-x {
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+        }
+
+        body.theme-dark .share-status {
+            color: #7ddc7a;
+        }
+
         .side-donate-btn {
             position: absolute;
             top: 14px;
@@ -999,6 +1012,13 @@
                         <span class="stats-breakdown-item">Swish: <span id="totalSwish" dir="ltr"><span class="stats-spinner stats-spinner-sm"></span></span></span>
                         <span class="stats-breakdown-item">Stripe: <span id="totalStripe" dir="ltr"><span class="stats-spinner stats-spinner-sm"></span></span></span>
                     </div>
+                    <!-- Phones and tablets only: the large-screen layout is the mosque TV -->
+                    <div class="stats-share d-lg-none">
+                        <span class="text-muted" data-i18n="share.stats-label">Dela insamlingen:</span>
+                        <div class="share-row mt-2" data-share-url="https://alsalamcenter.se/stats/"
+                            data-share-text-key="share.stats-text"
+                            data-share-text="Följ insamlingen till Folkets Hus live – Alsalam Center I Helsingborg"></div>
+                    </div>
                 </div>
             </div>
 
@@ -1154,6 +1174,7 @@
     <script src="lib/owlcarousel/owl.carousel.min.js"></script>
     <script src="/js/config.js"></script>
     <script src="js/main.js"></script>
+    <script src="/js/share.js"></script>
     <script type="module" src="/langugaes/js/i18n.js" defer></script>
 
     <script>
