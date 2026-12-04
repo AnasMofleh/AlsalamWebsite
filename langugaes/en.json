@@ -547,5 +547,13 @@
     "contact-volunteer": "Sign up as a volunteer",
     "share-label": "Share the campaign:",
     "banner-sub": "Help us buy Folkets Hus — phase 1: SEK 10 million. The live counter below shows how far we have come."
+  },
+  "share": {
+    "native": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "stats-label": "Share the fundraiser:",
+    "waqf-text": "Help Alsalam Center I Helsingborg buy Folkets Hus – every square metre becomes a waqf.",
+    "stats-text": "Follow the Folkets Hus fundraiser live – Alsalam Center I Helsingborg"
   }
 }

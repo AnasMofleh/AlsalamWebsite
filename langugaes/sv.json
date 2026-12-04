@@ -546,5 +546,13 @@
     "contact-volunteer": "Anmäl dig som volontär",
     "share-label": "Dela kampanjen:",
     "banner-sub": "Hjälp oss köpa Folkets Hus — fas 1: 10 miljoner kronor. Live-insamlingen nedan visar hur långt vi kommit."
+  },
+  "share": {
+    "native": "Dela",
+    "copy": "Kopiera länk",
+    "copied": "Länken är kopierad",
+    "stats-label": "Dela insamlingen:",
+    "waqf-text": "Hjälp Alsalam Center I Helsingborg att köpa Folkets Hus – varje kvadratmeter blir en waqf.",
+    "stats-text": "Följ insamlingen till Folkets Hus live – Alsalam Center I Helsingborg"
   }
 }
