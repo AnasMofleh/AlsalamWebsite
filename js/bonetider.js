@@ -95,8 +95,6 @@
                     const h = parseInt(parts[0], 10);
                     const min = parseInt(parts[1], 10);
                     if (isNaN(h) || isNaN(min)) return;
-                    // NOTE: month "13" (Ramadan) spans two calendar months;
-                    // see the TODO in bonetider.gs.
                     rows.push({
                         name,
                         date: new Date(m.year, parseInt(m.month, 10) - 1, d.day, h, min)
@@ -104,16 +102,7 @@
                 });
             });
         });
-        // Dedupe identical month pairs (Ramadan: next === current table).
-        const seen = new Set();
-        return rows
-            .filter((r) => {
-                const key = r.date.getTime() + "|" + r.name;
-                if (seen.has(key)) return false;
-                seen.add(key);
-                return true;
-            })
-            .sort((a, b) => a.date - b.date);
+        return rows.sort((a, b) => a.date - b.date);
     }
 
     function applyPayload(p) {
