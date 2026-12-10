@@ -24,14 +24,15 @@
  *   BT_MONTHS        JSON payload of the stored month (persisted server-side)
  *   BT_COOKIE        persisted sc_clearance WAF cookie ("sc_clearance=...")
  *   BT_COOKIE_TS     epoch ms when the cookie was stored
- * Optional, set manually once a year (YYYY-MM-DD):
- *   RAMADAN_START    first day of Ramadan
- *   RAMADAN_END      last day of Ramadan
- * Inside that window the source's special month table "13" is used.
+ *
+ * Months are plain calendar months, Ramadan included: the source's
+ * "Ramadan: Feb-Mars" table has exactly the same times as its February and
+ * March tables, so it is not used.
  */
 
 var CITY = 'Helsingborg, SE';
 var TIMEZONE = 'Europe/Stockholm';
+var PAGE_URL = 'https://www.islamiskaforbundet.se/bonetider/';
 var SOURCE_URL = 'https://www.islamiskaforbundet.se/wp-content/plugins/bonetider/Bonetider_Widget.php';
 var VERIFY_URL = 'https://www.islamiskaforbundet.se/.sc-verify/';
 var CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
@@ -39,8 +40,10 @@ var CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (K
 var KEY_MONTHS = 'BT_MONTHS';
 var KEY_COOKIE = 'BT_COOKIE';
 var KEY_COOKIE_TS = 'BT_COOKIE_TS';
-var KEY_RAMADAN_START = 'RAMADAN_START';
-var KEY_RAMADAN_END = 'RAMADAN_END';
+
+// Month names as the source's month list spells them.
+var SV_MONTHS = ['januari', 'februari', 'mars', 'april', 'maj', 'juni',
+  'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
 
 var CACHE_KEY = 'bt_v1';
 var CACHE_TTL_SECONDS = 600;                // hot cache on top of Properties
@@ -62,8 +65,14 @@ function doGet(e) {
     }
 
     if (!payload || !isFresh(payload)) {
-      payload = refreshMonths(today, city);
-      storeMonths(payload);
+      try {
+        var fresh = refreshMonths(today, city);
+        storeMonths(fresh);
+        payload = fresh;
+      } catch (err) {
+        // Source down or blocking: a week-old copy of this month beats an error.
+        if (!payload) throw err;
+      }
     }
 
     cache().put(cacheKeyFor(city), JSON.stringify(payload), CACHE_TTL_SECONDS);
@@ -106,18 +115,9 @@ function cacheKeyFor(city) {
   return CACHE_KEY + '_' + cityDisplayName(city).toLowerCase();
 }
 
-/** Source month selector: the calendar month, or "13" inside the configured
- *  Ramadan window (RAMADAN_START/RAMADAN_END script properties). */
-function monthSpecForDate(dateStr) {
-  var start = props().getProperty(KEY_RAMADAN_START);
-  var end = props().getProperty(KEY_RAMADAN_END);
-  if (start && end && dateStr >= start && dateStr <= end) return '13';
-  return String(parseInt(dateStr.slice(5, 7), 10));
-}
-
 function matchesToday(payload, today) {
   return payload
-    && String(payload.month) === monthSpecForDate(today.dateStr)
+    && String(payload.month) === String(today.month)
     && payload.year === today.year;
 }
 
@@ -183,51 +183,86 @@ function storeCookie(cookieValue) {
 
 /** Fetch the current month table + next month's table from the source.
  *  "next" is always included so the client can target tomorrow's Fajr
- *  after Isha at month end. */
+ *  after Isha at month end. It is empty while the source has not
+ *  published next month yet. */
 function refreshMonths(today, city) {
-  var curSpec = monthSpecForDate(today.dateStr);
-  var curDays = parseMonthTable(fetchMonthTable(curSpec, city));
-  if (!curDays.length) throw new Error('Inga rader i bönetidstabellen för månad ' + curSpec);
+  var index = fetchMonthIndex();
+
+  var curValue = index[today.year + '-' + today.month];
+  if (!curValue) {
+    throw new Error('Månad ' + today.year + '-' + today.month + ' finns inte i bönetidskällans lista');
+  }
+  var curDays = parseMonthTable(fetchMonthTable(curValue, city));
+  if (!curDays.length) {
+    throw new Error('Inga rader i bönetidstabellen för ' + today.year + '-' + today.month);
+  }
 
   var next = nextMonthOf(today);
-  // First day of next month, computed at midday to be timezone-safe.
-  var nextDateStr = Utilities.formatDate(
-    new Date(next.year, next.month - 1, 2, 12, 0, 0), TIMEZONE, 'yyyy-MM') + '-01';
-  var nextSpec = monthSpecForDate(nextDateStr);
-
-  var nextDays;
-  if (nextSpec === curSpec) {
-    // Ramadan: the special table covers the whole window — reuse it.
-    // Verified live: the "Dat" column holds the Gregorian day-of-month and
-    // spans two calendar months (e.g. 19..28 then 1..19). TODO before next
-    // Ramadan: disambiguate the two months by row position (rows before the
-    // day-number reset belong to RAMADAN_START's month) on the client.
-    nextDays = curDays;
-  } else {
-    nextDays = parseMonthTable(fetchMonthTable(nextSpec, city));
-  }
+  var nextValue = index[next.year + '-' + next.month];
+  var nextDays = nextValue ? parseMonthTable(fetchMonthTable(nextValue, city)) : [];
 
   return {
     ok: true,
     city: cityDisplayName(city),
-    month: curSpec,
+    month: String(today.month),
     year: today.year,
     days: curDays,
-    next: { month: nextSpec, year: next.year, days: nextDays },
+    next: { month: String(next.month), year: next.year, days: nextDays },
     updated_at: Date.now()
   };
 }
 
-/** Fetch one month table, solving the Simply.com proof-of-work challenge
- *  when the request comes back challenged (HTTP 454 "Checking your browser"). */
-function fetchMonthTable(monthSpec, city) {
+/** The source does not take a calendar month. It takes the value of an
+ *  option in its month list, which spans two years, e.g.
+ *    1–12 = Jan–Dec 2026, 13 = "2027" heading, 14–25 = Jan–Dec 2027,
+ *    26 = "Ramadan: Feb-Mars".
+ *  Read that list from the public page and return { 'YYYY-M': value }. */
+function fetchMonthIndex() {
+  var html = fetchFromSource(getSourcePage, function (h) {
+    return /id="ifis_bonetider_page_months"/i.test(h);
+  });
+  var index = parseMonthIndex(html);
+  if (!Object.keys(index).length) {
+    throw new Error('Kunde inte läsa bönetidskällans månadslista');
+  }
+  return index;
+}
+
+/** Year headings ("----------2027----------") set the year for the month
+ *  options that follow; anything else (the Ramadan table) is skipped. */
+function parseMonthIndex(html) {
+  var select = html.match(/<select[^>]*id="ifis_bonetider_page_months"[^>]*>([\s\S]*?)<\/select>/i);
+  if (!select) return {};
+
+  var index = {};
+  var year = null;
+  var optRe = /<option[^>]*value="(\d+)"[^>]*>([\s\S]*?)<\/option>/gi, m;
+  while ((m = optRe.exec(select[1]))) {
+    var label = m[2].replace(/<[^>]+>/g, '').replace(/-/g, ' ').trim().toLowerCase();
+    if (/^\d{4}$/.test(label)) {
+      year = parseInt(label, 10);
+      continue;
+    }
+    var month = SV_MONTHS.indexOf(label) + 1;
+    if (month && year) index[year + '-' + month] = m[1];
+  }
+  return index;
+}
+
+/** Fetch one month table by its month-list value. */
+function fetchMonthTable(value, city) {
   var params = {
     ifis_bonetider_page_city: city,
-    ifis_bonetider_page_month: String(monthSpec)
+    ifis_bonetider_page_month: String(value)
   };
+  return fetchFromSource(function (cookie) { return postSource(params, cookie); }, isTable);
+}
 
-  var html = postSource(params, readCookie());
-  if (isTable(html)) return html;
+/** Run a source request, solving the Simply.com proof-of-work challenge
+ *  when it comes back challenged (HTTP 454 "Checking your browser"). */
+function fetchFromSource(request, isWanted) {
+  var html = request(readCookie());
+  if (isWanted(html)) return html;
 
   var challenge = extractChallenge(html);
   if (!challenge) {
@@ -238,11 +273,22 @@ function fetchMonthTable(monthSpec, city) {
   var cookie = verifyChallenge(challenge, nonce);
   storeCookie(cookie);
 
-  var retryHtml = postSource(params, 'sc_clearance=' + cookie);
-  if (!isTable(retryHtml)) {
+  var retryHtml = request('sc_clearance=' + cookie);
+  if (!isWanted(retryHtml)) {
     throw new Error('Bönetider-källan blockerar fortfarande efter utmaningen');
   }
   return retryHtml;
+}
+
+function getSourcePage(cookie) {
+  var headers = { 'User-Agent': CHROME_UA };
+  if (cookie) headers['Cookie'] = cookie;
+  var resp = UrlFetchApp.fetch(PAGE_URL, {
+    method: 'get',
+    headers: headers,
+    muteHttpExceptions: true
+  });
+  return resp.getContentText();
 }
 
 function postSource(params, cookie) {
@@ -305,7 +351,7 @@ function verifyChallenge(challenge, nonce) {
       'Content-Type': 'application/x-www-form-urlencoded',
       'User-Agent': CHROME_UA,
       'Origin': 'https://www.islamiskaforbundet.se',
-      'Referer': 'https://www.islamiskaforbundet.se/bonetider/'
+      'Referer': PAGE_URL
     },
     muteHttpExceptions: true,
     timeout: 20
@@ -328,7 +374,7 @@ function verifyChallenge(challenge, nonce) {
 /* --- Table parsing ----------------------------------------------------- */
 
 /** Parse the monthly table, mapping columns by thead header text (never by
- *  position — the Ramadan table has an extra "Ram" column). Missing columns
+ *  position, so added or reordered columns do no harm). Missing columns
  *  are simply omitted from each row. */
 function parseMonthTable(html) {
   var theadM = html.match(/<thead[^>]*>([\s\S]*?)<\/thead>/i);
