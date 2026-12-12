@@ -928,6 +928,173 @@
         html[dir="rtl"] .tv-slide-panel.slide-hold { transform: translateX(0); }
         html[dir="rtl"] .tv-slide-panel.slide-out { transform: translateX(100%); }
 
+        /* ── Mosque campaign: banner, campaign view, menu, start form ── */
+        :root {
+            --campaign-accent: #c2410c;
+            --campaign-accent-text: #c2410c;
+            --campaign-tint: #fff7ed;
+            --campaign-track: #fde3cc;
+            --campaign-muted: #5c636a;
+        }
+        body.theme-dark {
+            --campaign-accent-text: #fdba74;
+            --campaign-tint: rgba(194, 65, 12, 0.16);
+            --campaign-track: rgba(194, 65, 12, 0.3);
+            --campaign-muted: #cbd5e1;
+        }
+        @keyframes campaignPulse {
+            0% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.55); }
+            70% { box-shadow: 0 0 0 10px rgba(194, 65, 12, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0); }
+        }
+        @keyframes campaignPulseWhite {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+        .campaign-bar { height: 10px; border-radius: 999px; background: var(--campaign-track); overflow: hidden; }
+        .campaign-bar > span { display: block; height: 100%; width: 0; background: var(--campaign-accent); transition: width 0.6s ease; }
+
+        /* Banner on the normal page */
+        .campaign-banner {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px;
+            margin-top: 56px; margin-inline-end: clamp(96px, 14vw, 180px);
+            padding: 14px 20px; border: 2px solid var(--campaign-accent); border-radius: 14px;
+            background: var(--campaign-tint);
+        }
+        .has-campaign-banner .stats-top-row { margin-top: 1.25rem; }
+        .campaign-pulse {
+            display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; border-radius: 50%;
+            vertical-align: 1px; background: var(--campaign-accent); animation: campaignPulse 1.6s infinite;
+        }
+        .campaign-banner-text { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .campaign-kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--campaign-accent-text); }
+        .campaign-banner-title { font-size: clamp(1.15rem, 1.8vw, 1.6rem); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+        .campaign-banner-sub { font-size: 0.95rem; color: var(--campaign-muted); }
+        .campaign-banner-figures { flex: 0 1 300px; min-width: 210px; display: flex; flex-direction: column; gap: 6px; }
+        .campaign-banner-amount-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+        .campaign-banner-amount { font-size: clamp(1.4rem, 2.2vw, 2rem); font-weight: 800; white-space: nowrap; }
+        .campaign-banner-goal, .campaign-banner-meta { font-size: 0.88rem; color: var(--campaign-muted); }
+        @media (max-width: 768px) {
+            .campaign-banner { margin-top: 100px; margin-inline-end: 0; }
+            .has-campaign-banner .stats-total-block { margin-top: 1.25rem; }
+        }
+
+        /* Campaign view: the whole screen in the mosque the team visits */
+        #campaignView { display: none; }
+        body.campaign-view-on #campaignView { display: flex; }
+        body.campaign-view-on .stats-wrap,
+        body.campaign-view-on .tv-slide-curtain,
+        body.campaign-view-on #contact-us-placeholder { display: none !important; }
+        .campaign-view {
+            min-height: 100vh; box-sizing: border-box; align-items: stretch;
+            padding: clamp(16px, 3vw, 40px); gap: clamp(16px, 2.5vw, 32px);
+        }
+        .campaign-main, .campaign-side {
+            background: var(--stats-card-bg); color: var(--stats-text);
+            border-radius: 20px; border: 1px solid rgba(0, 0, 0, 0.06); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+        }
+        .campaign-main {
+            flex: 1 1 0; min-width: 0; display: flex; flex-direction: column;
+            gap: clamp(10px, 1.6vw, 20px); padding: clamp(24px, 3.5vw, 48px);
+        }
+        .campaign-side { flex: 0 0 clamp(300px, 28vw, 440px); padding: clamp(20px, 2.5vw, 32px); }
+        .campaign-side-section { display: flex; flex-direction: column; gap: 14px; }
+        .campaign-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-inline-end: 56px; }
+        .campaign-chip {
+            display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px;
+            background: var(--campaign-accent); color: #fff; font-weight: 700; letter-spacing: 0.08em;
+            text-transform: uppercase; font-size: clamp(0.85rem, 1.1vw, 1rem);
+        }
+        .campaign-chip.is-ended { background: #198754; }
+        .campaign-chip-dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; animation: campaignPulseWhite 1.6s infinite; }
+        .campaign-chip.is-ended .campaign-chip-dot { display: none; }
+        .campaign-timer {
+            display: inline-flex; align-items: center; gap: 10px; padding: 4px 18px; border-radius: 12px;
+            background: #212529; color: #fff; font-weight: 800; font-size: clamp(1.4rem, 2.6vw, 2.4rem);
+            font-variant-numeric: tabular-nums;
+        }
+        body.theme-dark .campaign-timer { background: #f8f9fa; color: #0f172a; }
+        .campaign-timer.is-low { background: #b02a37; color: #fff; }
+        .campaign-view h1, .campaign-view h2, .campaign-view h3,
+        body.theme-dark .campaign-modal .modal-title,
+        body.theme-dark .campaign-modal .form-label { color: var(--stats-text); }
+        .campaign-mosque { margin: 0; font-size: clamp(2rem, 4.5vw, 4rem); font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
+        .campaign-label { font-size: clamp(1.05rem, 1.8vw, 1.6rem); color: var(--campaign-muted); }
+        .campaign-amount {
+            font-size: clamp(3.5rem, 10vw, 9rem); font-weight: 800; line-height: 1; letter-spacing: -0.02em;
+            color: var(--campaign-accent-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+        }
+        .campaign-progress { display: flex; flex-direction: column; gap: 8px; }
+        .campaign-progress .campaign-bar { height: clamp(16px, 2.2vw, 28px); }
+        .campaign-progress-labels { display: flex; justify-content: space-between; gap: 12px; font-size: clamp(1rem, 1.4vw, 1.25rem); }
+        .campaign-progress-labels span { color: var(--campaign-muted); }
+        .campaign-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-top: auto; }
+        .campaign-tile { display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; border-radius: 14px; background: var(--stats-pill-bg); }
+        .campaign-tile.is-accent { background: var(--campaign-tint); }
+        .campaign-tile-value { font-size: clamp(1.5rem, 2.6vw, 2.4rem); font-weight: 800; line-height: 1.15; }
+        .campaign-tile.is-accent .campaign-tile-value { color: var(--campaign-accent-text); }
+        .campaign-tile-label { font-size: clamp(0.9rem, 1.1vw, 1rem); color: var(--campaign-muted); }
+        .campaign-side h2 { margin: 0; font-size: clamp(1.4rem, 2vw, 1.8rem); font-weight: 800; text-align: center; }
+        .campaign-qr { display: block; width: min(100%, 240px); margin: 0 auto; padding: 8px; border-radius: 12px; background: #fff; }
+        .campaign-swish-number {
+            align-self: center; padding: 8px 20px; border-radius: 10px; background: #198754; color: #fff;
+            font-weight: 800; font-size: clamp(1.3rem, 2vw, 1.75rem); letter-spacing: 0.02em;
+        }
+        .campaign-side-title { margin: 0; padding-top: 14px; border-top: 1px solid var(--stats-pill-border); font-size: 1.1rem; font-weight: 700; }
+        .campaign-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+        .campaign-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0; font-size: 1.1rem; }
+        .campaign-list .is-muted { color: var(--stats-muted); }
+        .campaign-rank-list li { gap: 14px; padding: 8px 12px; border-radius: 12px; background: var(--stats-bg); }
+        .campaign-rank-list li.is-current { background: var(--campaign-tint); box-shadow: inset 0 0 0 2px var(--campaign-accent); }
+        .campaign-rank-list li.campaign-rank-gap { justify-content: center; padding: 0; background: none; color: var(--stats-muted); }
+        .campaign-rank-num {
+            width: 34px; height: 34px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            background: var(--stats-pill-border); font-weight: 800; font-size: 1rem;
+        }
+        .campaign-rank-list li.is-current .campaign-rank-num { background: var(--campaign-accent); color: #fff; }
+        .campaign-rank-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+        .campaign-rank-name strong { overflow-wrap: anywhere; }
+        .campaign-rank-name small { color: var(--campaign-muted); font-size: 0.85rem; }
+        .campaign-rank-amount { font-weight: 800; white-space: nowrap; }
+        @media (max-width: 991px) {
+            body.campaign-view-on #campaignView { flex-direction: column; }
+            .campaign-side { flex: none; }
+        }
+
+        /* Gear menu: campaign section */
+        .tv-menu { min-width: 300px; max-height: calc(100vh - 80px); overflow-y: auto; }
+        .campaign-menu-start { padding: 4px 14px 8px; }
+        .campaign-menu-box {
+            margin: 4px 14px 8px; padding: 12px; border-radius: 10px; display: flex; flex-direction: column; gap: 6px;
+            background: var(--campaign-tint); border: 1px solid rgba(194, 65, 12, 0.3);
+        }
+        .campaign-menu-status { font-weight: 700; color: var(--campaign-accent-text); overflow-wrap: anywhere; }
+        .campaign-menu-meta { font-size: 0.85rem; color: var(--campaign-muted); }
+        .campaign-timer-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+        .campaign-timer-row input { width: 68px; }
+        .campaign-menu-actions { display: flex; gap: 8px; margin-top: 4px; }
+        .campaign-menu-actions .btn { flex: 1 1 0; }
+        .tv-menu-hint { font-size: 0.8rem; color: var(--stats-muted); padding: 0 14px 6px; margin-top: -6px; }
+
+        /* Start / edit form */
+        .campaign-submit, .campaign-submit:disabled { background: var(--campaign-accent); border-color: var(--campaign-accent); color: #fff; font-weight: 700; }
+        .campaign-submit:hover, .campaign-submit:focus { background: #9a3412; border-color: #9a3412; color: #fff; }
+        .campaign-modal .modal-title { font-size: 1.4rem; font-weight: 800; }
+        .campaign-modal .form-label { font-weight: 700; }
+        .campaign-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .campaign-chip-btn {
+            height: 36px; padding: 0 14px; border-radius: 999px; font-size: 0.9rem;
+            border: 1px solid var(--stats-pill-border); background: var(--stats-card-bg); color: var(--stats-text);
+        }
+        .campaign-chip-btn.is-active { border: 2px solid var(--campaign-accent); background: var(--campaign-tint); color: var(--campaign-accent-text); font-weight: 700; }
+        .campaign-from { font-weight: 700; color: var(--campaign-accent-text); }
+        .campaign-note { margin: 0 0 0.5rem; padding: 10px 12px; border-radius: 10px; background: var(--stats-pill-bg); font-size: 0.9rem; }
+        body.theme-dark .campaign-modal { background: var(--stats-card-bg); color: var(--stats-text); }
+        body.theme-dark .campaign-modal .form-control { background: #0f172a; color: var(--stats-text); border-color: var(--stats-pill-border); }
+        body.theme-dark .campaign-modal .form-text { color: var(--stats-muted); }
+        body.theme-dark .campaign-modal .btn-close { filter: invert(1); }
+
         /* Font scaling (applied last so it beats all @media rules) */
         .stats-total { font-size: calc(clamp(4rem, 11.5vw, 10rem) * var(--tv-scale, 1)) !important; }
         @media (max-width: 768px) {
@@ -948,6 +1115,48 @@
 
 <body>
 
+    <!-- Mosque campaign view: replaces the page on a screen where
+         "Kampanjvy på den här skärmen" is on (gear menu) -->
+    <section id="campaignView" class="campaign-view">
+        <div class="campaign-main">
+            <div class="campaign-head">
+                <span id="campaignChip" class="campaign-chip">
+                    <span class="campaign-chip-dot" aria-hidden="true"></span>
+                    <span id="campaignChipText">Pågår nu</span>
+                </span>
+                <span id="campaignTimer" class="campaign-timer d-none">
+                    <i class="far fa-clock" aria-hidden="true"></i><span id="campaignTimerText" dir="ltr"></span>
+                </span>
+            </div>
+            <h1 id="campaignMosque" class="campaign-mosque"></h1>
+            <div id="campaignDates" class="campaign-label d-none"></div>
+            <div id="campaignAmountLabel" class="campaign-label"></div>
+            <div id="campaignAmount" class="campaign-amount" dir="ltr"></div>
+            <div id="campaignProgress" class="campaign-progress d-none">
+                <div class="campaign-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                    aria-labelledby="campaignPercent"><span id="campaignProgressBar"></span></div>
+                <div class="campaign-progress-labels">
+                    <strong id="campaignPercent"></strong>
+                    <span id="campaignGoal"></span>
+                </div>
+            </div>
+            <div id="campaignTiles" class="campaign-tiles"></div>
+        </div>
+        <aside class="campaign-side">
+            <div id="campaignSideActive" class="campaign-side-section">
+                <h2 data-i18n="mosqueCampaign.swishNow">Swisha nu</h2>
+                <img class="campaign-qr" src="img/swishwakfQR.png" alt="Swish QR">
+                <span id="campaignSwishNumber" class="campaign-swish-number" dir="ltr">123 5000 559</span>
+                <h3 class="campaign-side-title" data-i18n="mosqueCampaign.latestGifts">Senaste gåvor</h3>
+                <ul id="campaignLatest" class="campaign-list"></ul>
+            </div>
+            <div id="campaignSideEnded" class="campaign-side-section d-none">
+                <h2 data-i18n="mosqueCampaign.rankingTitle">Topplista – kampanjer</h2>
+                <ol id="campaignRanking" class="campaign-list campaign-rank-list"></ol>
+            </div>
+        </aside>
+    </section>
+
     <div class="container-fluid stats-wrap">
         <div id="statsLayout" class="row g-4 stats-layout">
             <div id="statsMainCol" class="col-12 col-lg-9 stats-main-col">
@@ -966,6 +1175,22 @@
                     <div class="logo-corner">
                         <img src="img/Al-Salam-Center-Logo.png" alt="Al Salam logo" class="corner-logo">
                         <span class="badge bg-success px-3 py-2">LIVE</span>
+                    </div>
+                    <!-- Mosque campaign banner (only while a campaign runs) -->
+                    <div id="campaignBanner" class="campaign-banner d-none">
+                        <div class="campaign-banner-text">
+                            <span class="campaign-kicker"><span class="campaign-pulse" aria-hidden="true"></span><span data-i18n="mosqueCampaign.live">Pågår nu</span></span>
+                            <span id="campaignBannerTitle" class="campaign-banner-title"></span>
+                            <span id="campaignBannerSub" class="campaign-banner-sub"></span>
+                        </div>
+                        <div class="campaign-banner-figures">
+                            <div class="campaign-banner-amount-row">
+                                <span id="campaignBannerAmount" class="campaign-banner-amount" dir="ltr"></span>
+                                <span id="campaignBannerGoal" class="campaign-banner-goal"></span>
+                            </div>
+                            <div id="campaignBannerBarWrap" class="campaign-bar d-none"><span id="campaignBannerBar"></span></div>
+                            <span id="campaignBannerMeta" class="campaign-banner-meta"></span>
+                        </div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 stats-top-row">
                         <div class="stats-brand">
@@ -1069,6 +1294,35 @@
             </button>
             <div class="dropdown-menu dropdown-menu-end tv-menu" aria-labelledby="tvMenuBtn">
                 <h6 class="dropdown-header" data-i18n="tvPage.settings">Inställningar</h6>
+                <!-- Mosque campaign -->
+                <h6 class="dropdown-header" data-i18n="mosqueCampaign.menuTitle">Kampanj</h6>
+                <div id="campaignMenuStart" class="campaign-menu-start">
+                    <button id="campaignStartBtn" type="button" class="btn campaign-submit w-100" data-i18n="mosqueCampaign.start">Starta kampanj</button>
+                </div>
+                <div id="campaignMenuBox" class="campaign-menu-box d-none">
+                    <div id="campaignMenuStatus" class="campaign-menu-status"></div>
+                    <div id="campaignMenuTimes" class="campaign-menu-meta"></div>
+                    <div id="campaignMenuFigures" class="campaign-menu-meta"></div>
+                    <div class="campaign-timer-row">
+                        <label for="campaignTimerInput" class="campaign-menu-meta mb-0" data-i18n="mosqueCampaign.countdown">Nedräkning</label>
+                        <input id="campaignTimerInput" type="number" min="1" max="180" step="1" value="10" inputmode="numeric" class="form-control form-control-sm">
+                        <span class="campaign-menu-meta" data-i18n="mosqueCampaign.min">min</span>
+                        <button id="campaignTimerBtn" type="button" class="btn btn-sm campaign-submit ms-auto"></button>
+                    </div>
+                    <div class="campaign-menu-actions">
+                        <button id="campaignEditBtn" type="button" class="btn btn-sm btn-outline-secondary" data-i18n="mosqueCampaign.edit">Ändra</button>
+                        <button id="campaignEndBtn" type="button" class="btn btn-sm btn-dark" data-i18n="mosqueCampaign.end">Avsluta</button>
+                    </div>
+                </div>
+                <div class="tv-menu-row">
+                    <span class="tv-menu-label" data-i18n="mosqueCampaign.viewToggle">Kampanjvy på den här skärmen</span>
+                    <label class="theme-switch">
+                        <input id="campaignViewToggle" type="checkbox" aria-label="Kampanjvy på den här skärmen">
+                        <span class="theme-slider"></span>
+                    </label>
+                </div>
+                <div class="tv-menu-hint" data-i18n="mosqueCampaign.viewHint">Slå på på skärmen i moskén ni besöker</div>
+                <div class="dropdown-divider"></div>
                 <div class="tv-menu-row">
                     <span class="tv-menu-label" data-i18n="tvPage.darkMode">Mörkt läge</span>
                     <label class="theme-switch">
@@ -1141,6 +1395,55 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Mosque campaign: start / edit / PIN form -->
+    <div class="modal fade" id="campaignModal" tabindex="-1" aria-labelledby="campaignModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form id="campaignForm" class="modal-content campaign-modal" novalidate>
+                <div class="modal-header">
+                    <h2 id="campaignModalTitle" class="modal-title"></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Stäng"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="campaignMosqueField" class="mb-3">
+                        <label for="campaignMosqueInput" class="form-label" data-i18n="mosqueCampaign.mosque">Moské</label>
+                        <input id="campaignMosqueInput" type="text" class="form-control" list="campaignMosqueList" maxlength="80" autocomplete="off">
+                        <datalist id="campaignMosqueList"></datalist>
+                        <div class="form-text" data-i18n="mosqueCampaign.mosqueHint">Välj en tidigare moské eller skriv ett nytt namn</div>
+                    </div>
+                    <div id="campaignMinutesField" class="mb-3">
+                        <label for="campaignMinutesInput" class="form-label" data-i18n="mosqueCampaign.minutesAgo">Började för hur många minuter sedan?</label>
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <input id="campaignMinutesInput" type="number" min="0" max="1440" step="1" inputmode="numeric" class="form-control" style="width: 110px;">
+                            <span data-i18n="mosqueCampaign.minutes">minuter</span>
+                            <span id="campaignFromLabel" class="campaign-from"></span>
+                        </div>
+                        <div id="campaignQuickMinutes" class="campaign-chips mt-2"></div>
+                    </div>
+                    <div id="campaignStartField" class="mb-3 d-none">
+                        <label for="campaignStartInput" class="form-label" data-i18n="mosqueCampaign.startTime">Började kl.</label>
+                        <input id="campaignStartInput" type="time" class="form-control" style="width: 140px;">
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div id="campaignGoalField" class="col-6">
+                            <label for="campaignGoalInput" class="form-label" data-i18n="mosqueCampaign.goalOptional">Mål (kr, valfritt)</label>
+                            <input id="campaignGoalInput" type="text" inputmode="numeric" class="form-control" autocomplete="off">
+                        </div>
+                        <div id="campaignPinField" class="col-6">
+                            <label for="campaignPinInput" class="form-label" data-i18n="mosqueCampaign.pin">PIN</label>
+                            <input id="campaignPinInput" type="password" inputmode="numeric" class="form-control" autocomplete="off">
+                        </div>
+                    </div>
+                    <p id="campaignNote" class="campaign-note"></p>
+                    <div id="campaignFormError" class="alert alert-danger py-2 mb-0 d-none" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="mosqueCampaign.cancel">Avbryt</button>
+                    <button id="campaignSubmitBtn" type="submit" class="btn campaign-submit"></button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1800,6 +2103,12 @@
                         lastKnownSwishTotal = swishTotal;
                         // Source-local label updates independently of combined total
                         totalSwishEl.textContent = formatSek(swishTotal);
+                        // Mosque campaign (banner, campaign view, menu)
+                        try {
+                            renderCampaign(swishPayload.campaign, swishLast5);
+                        } catch (campaignErr) {
+                            console.warn("Failed to render campaign", campaignErr);
+                        }
                     } catch (e) {
                         console.warn("Failed to parse Swish response", e);
                     }
@@ -2107,6 +2416,603 @@
             tvRefreshSlides();
             setInterval(tvRefreshSlides, SLIDES_REFRESH_MS);
         }
+
+        // ═══════════════════════════════════════════════════════════════
+        // MOSQUE CAMPAIGN — banner, campaign view and gear-menu controls
+        // Every Swish poll carries `campaign` (stats/api/campaign.gs):
+        //   state "active" — running now: mosque, startMs, total, count, …
+        //   state "ended"  — the last campaign (`last`) and the `ranking`
+        //   state "none"   — no campaign yet
+        // ═══════════════════════════════════════════════════════════════
+        const CAMPAIGN_VIEW_KEY = "alsalam-campaign-view";
+        const CAMPAIGN_PIN_KEY = "alsalam-campaign-pin";
+        const CAMPAIGN_TZ = "Europe/Stockholm";
+        const CAMPAIGN_QUICK_MINUTES = [0, 15, 30, 45, 60, 90, 120];
+        const CAMPAIGN_STATES = ["active", "ended", "none"];
+
+        const campaignEls = {
+            banner: document.getElementById("campaignBanner"),
+            bannerTitle: document.getElementById("campaignBannerTitle"),
+            bannerSub: document.getElementById("campaignBannerSub"),
+            bannerAmount: document.getElementById("campaignBannerAmount"),
+            bannerGoal: document.getElementById("campaignBannerGoal"),
+            bannerBarWrap: document.getElementById("campaignBannerBarWrap"),
+            bannerBar: document.getElementById("campaignBannerBar"),
+            bannerMeta: document.getElementById("campaignBannerMeta"),
+            chip: document.getElementById("campaignChip"),
+            chipText: document.getElementById("campaignChipText"),
+            timer: document.getElementById("campaignTimer"),
+            timerText: document.getElementById("campaignTimerText"),
+            mosque: document.getElementById("campaignMosque"),
+            dates: document.getElementById("campaignDates"),
+            amountLabel: document.getElementById("campaignAmountLabel"),
+            amount: document.getElementById("campaignAmount"),
+            progress: document.getElementById("campaignProgress"),
+            progressBar: document.getElementById("campaignProgressBar"),
+            percent: document.getElementById("campaignPercent"),
+            goal: document.getElementById("campaignGoal"),
+            tiles: document.getElementById("campaignTiles"),
+            sideActive: document.getElementById("campaignSideActive"),
+            sideEnded: document.getElementById("campaignSideEnded"),
+            swishNumber: document.getElementById("campaignSwishNumber"),
+            latest: document.getElementById("campaignLatest"),
+            ranking: document.getElementById("campaignRanking"),
+            menuStart: document.getElementById("campaignMenuStart"),
+            menuBox: document.getElementById("campaignMenuBox"),
+            menuStatus: document.getElementById("campaignMenuStatus"),
+            menuTimes: document.getElementById("campaignMenuTimes"),
+            menuFigures: document.getElementById("campaignMenuFigures"),
+            startBtn: document.getElementById("campaignStartBtn"),
+            timerInput: document.getElementById("campaignTimerInput"),
+            timerBtn: document.getElementById("campaignTimerBtn"),
+            editBtn: document.getElementById("campaignEditBtn"),
+            endBtn: document.getElementById("campaignEndBtn"),
+            viewToggle: document.getElementById("campaignViewToggle"),
+            modal: document.getElementById("campaignModal"),
+            form: document.getElementById("campaignForm"),
+            modalTitle: document.getElementById("campaignModalTitle"),
+            mosqueField: document.getElementById("campaignMosqueField"),
+            mosqueInput: document.getElementById("campaignMosqueInput"),
+            mosqueList: document.getElementById("campaignMosqueList"),
+            minutesField: document.getElementById("campaignMinutesField"),
+            minutesInput: document.getElementById("campaignMinutesInput"),
+            fromLabel: document.getElementById("campaignFromLabel"),
+            quickMinutes: document.getElementById("campaignQuickMinutes"),
+            startField: document.getElementById("campaignStartField"),
+            startInput: document.getElementById("campaignStartInput"),
+            goalField: document.getElementById("campaignGoalField"),
+            goalInput: document.getElementById("campaignGoalInput"),
+            pinField: document.getElementById("campaignPinField"),
+            pinInput: document.getElementById("campaignPinInput"),
+            note: document.getElementById("campaignNote"),
+            formError: document.getElementById("campaignFormError"),
+            submitBtn: document.getElementById("campaignSubmitBtn")
+        };
+
+        let campaignData = null;          // last `campaign` from the server
+        let campaignClockOffsetMs = 0;    // server clock minus this device's clock
+        let campaignSwishLast5 = [];
+        let campaignTimerInterval = null;
+        let campaignModalMode = "start";  // "start" | "edit" | "pin"
+        let campaignPendingAction = null; // { action, params } waiting for the PIN
+        let campaignBusy = false;
+        let campaignModalInstance = null;
+
+        function formatSwishNumber(value) {
+            const digits = String(value || "").replace(/\D/g, "");
+            // non-breaking spaces: the number never wraps in the middle
+            return digits.length === 10 ? `${digits.slice(0, 3)} ${digits.slice(3, 7)} ${digits.slice(7)}` : digits;
+        }
+        const CAMPAIGN_SWISH_TEXT = formatSwishNumber((window.CAMPAIGN && window.CAMPAIGN.swish) || "1235000559");
+        campaignEls.swishNumber.textContent = CAMPAIGN_SWISH_TEXT;
+
+        // Translated text with {placeholders}.
+        function ct(key, fallback, vars) {
+            let text = (typeof window.getTranslation === "function")
+                ? window.getTranslation(`mosqueCampaign.${key}`, fallback)
+                : fallback;
+            if (vars) {
+                // Isolated (FSI…PDI) so "123 5000 559" or "30 000 kr" keep their order in Arabic
+                Object.keys(vars).forEach((name) => { text = text.split(`{${name}}`).join(`⁨${vars[name]}⁩`); });
+            }
+            return text;
+        }
+
+        function campaignLocale() {
+            const lang = (document.documentElement.lang || "sv").slice(0, 2);
+            if (lang === "ar") return "ar-u-nu-latn";
+            return lang === "en" ? "en-GB" : "sv-SE";
+        }
+        function campaignClock(ms) {
+            return new Intl.DateTimeFormat("sv-SE", { hour: "2-digit", minute: "2-digit", timeZone: CAMPAIGN_TZ }).format(new Date(ms));
+        }
+        function campaignDay(ms, month) {
+            return new Intl.DateTimeFormat(campaignLocale(), { day: "numeric", month: month || "short", timeZone: CAMPAIGN_TZ }).format(new Date(ms));
+        }
+        function campaignServerNow() {
+            return Date.now() + campaignClockOffsetMs;
+        }
+        function campaignGoalPercent(total, goal) {
+            return goal > 0 ? (total / goal) * 100 : 0;
+        }
+        function isCampaignViewEnabled() {
+            return localStorage.getItem(CAMPAIGN_VIEW_KEY) === "true";
+        }
+        // A Swish row's time ("2026-12-12" + "19:52") on this device's clock.
+        function campaignGiftMs(donation) {
+            if (typeof donation.ts === "number" && donation.ts > 0) return donation.ts;
+            const dm = String(donation.date || "").match(/(\d{4})-(\d{2})-(\d{2})/);
+            const tm = String(donation.time || "").match(/(\d{1,2}):(\d{2})/);
+            if (!dm || !tm) return 0;
+            return new Date(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3]), Number(tm[1]), Number(tm[2])).getTime();
+        }
+
+        // data: the server's `campaign` (undefined = redraw what we have).
+        function renderCampaign(data, swishLast5) {
+            if (data && CAMPAIGN_STATES.includes(data.state)) {
+                campaignData = data;
+                if (data.serverNowMs) campaignClockOffsetMs = data.serverNowMs - Date.now();
+            }
+            if (Array.isArray(swishLast5)) campaignSwishLast5 = swishLast5;
+
+            const c = campaignData || { state: "none" };
+            const isActive = c.state === "active";
+            const hasResult = c.state === "ended" && !!c.last;
+
+            renderCampaignBanner(c);
+            renderCampaignMenu(c);
+
+            const showView = isCampaignViewEnabled() && (isActive || hasResult);
+            document.body.classList.toggle("campaign-view-on", showView);
+            if (showView && isActive) renderCampaignActiveView(c);
+            if (showView && !isActive) renderCampaignEndedView(c);
+
+            updateCampaignTimer();
+        }
+
+        function renderCampaignBanner(c) {
+            const isActive = c.state === "active";
+            campaignEls.banner.classList.toggle("d-none", !isActive);
+            document.body.classList.toggle("has-campaign-banner", isActive);
+            if (!isActive) return;
+
+            const hasGoal = c.goal > 0;
+            campaignEls.bannerTitle.textContent = ct("bannerTitle", "Insamling i {mosque}", { mosque: c.mosque });
+            campaignEls.bannerSub.textContent = hasGoal
+                ? ct("helpGoal", "Hjälp dem nå målet – Swisha {swish}", { swish: CAMPAIGN_SWISH_TEXT })
+                : ct("helpNoGoal", "Var med och stöd – Swisha {swish}", { swish: CAMPAIGN_SWISH_TEXT });
+            campaignEls.bannerAmount.textContent = formatSek(c.total || 0);
+            campaignEls.bannerGoal.textContent = hasGoal ? ct("ofGoalAmount", "av {goal}", { goal: formatSek(c.goal) }) : "";
+            campaignEls.bannerBarWrap.classList.toggle("d-none", !hasGoal);
+            campaignEls.bannerBar.style.width = `${Math.min(100, campaignGoalPercent(c.total || 0, c.goal))}%`;
+            campaignEls.bannerMeta.textContent = campaignBannerMeta(c, "");
+        }
+
+        function campaignBannerMeta(c, timerText) {
+            const parts = [
+                ct("since", "Sedan {time}", { time: campaignClock(c.startMs) }),
+                ct("swishCount", "{count} Swish", { count: c.count || 0 })
+            ];
+            if (timerText) parts.push(ct("timeLeft", "{time} kvar", { time: timerText }));
+            return parts.join(" · ");
+        }
+
+        function renderCampaignProgress(total, goal) {
+            const hasGoal = goal > 0;
+            campaignEls.progress.classList.toggle("d-none", !hasGoal);
+            if (!hasGoal) return;
+            const percent = campaignGoalPercent(total, goal);
+            campaignEls.progressBar.style.width = `${Math.min(100, percent)}%`;
+            campaignEls.progressBar.parentElement.setAttribute("aria-valuenow", String(Math.min(100, Math.round(percent))));
+            campaignEls.percent.textContent = ct("percentOfGoal", "{percent} % av målet", { percent: Math.floor(percent) });
+            campaignEls.goal.textContent = ct("goal", "Mål: {goal}", { goal: formatSek(goal) });
+        }
+
+        function renderCampaignTiles(tiles) {
+            campaignEls.tiles.innerHTML = "";
+            tiles.forEach((tile) => {
+                const box = document.createElement("div");
+                box.className = `campaign-tile${tile.accent ? " is-accent" : ""}`;
+                const value = document.createElement("span");
+                value.className = "campaign-tile-value";
+                value.dir = "ltr";
+                value.textContent = tile.value;
+                const label = document.createElement("span");
+                label.className = "campaign-tile-label";
+                label.textContent = tile.label;
+                box.append(value, label);
+                campaignEls.tiles.appendChild(box);
+            });
+        }
+
+        function renderCampaignActiveView(c) {
+            campaignEls.chip.classList.remove("is-ended");
+            campaignEls.chipText.textContent = ct("live", "Pågår nu");
+            campaignEls.mosque.textContent = c.mosque;
+            campaignEls.dates.classList.add("d-none");
+            campaignEls.amountLabel.textContent = ct("togetherTonight", "Tillsammans har ni samlat ikväll");
+            campaignEls.amount.textContent = formatSek(c.total || 0);
+            renderCampaignProgress(c.total || 0, c.goal);
+            renderCampaignTiles([
+                { value: String(c.count || 0), label: ct("gifts", "Swish-gåvor") },
+                { value: c.highest > 0 ? formatSek(c.highest) : "—", label: ct("highest", "Högsta gåvan") },
+                { value: campaignClock(c.startMs), label: ct("started", "Insamlingen startade") }
+            ]);
+            campaignEls.sideActive.classList.remove("d-none");
+            campaignEls.sideEnded.classList.add("d-none");
+
+            // Latest Swish gifts since the start (the poll's 5 newest)
+            campaignEls.latest.innerHTML = "";
+            const gifts = campaignSwishLast5.filter((d) => {
+                const ms = campaignGiftMs(d);
+                // exact time → exact cut; minutes only → keep the start minute
+                return typeof d.ts === "number" ? ms >= c.startMs : ms >= c.startMs - 60000;
+            }).slice(0, 5);
+            if (gifts.length === 0) {
+                const li = document.createElement("li");
+                li.className = "is-muted";
+                li.textContent = ct("noGiftsYet", "Inga gåvor ännu");
+                campaignEls.latest.appendChild(li);
+            }
+            gifts.forEach((d) => {
+                const li = document.createElement("li");
+                const amount = document.createElement("strong");
+                amount.dir = "ltr";
+                amount.textContent = formatSek(parseAmount(d.amount));
+                const time = document.createElement("span");
+                time.className = "is-muted";
+                time.textContent = formatTimeHHMM(d.time || "");
+                li.append(amount, time);
+                campaignEls.latest.appendChild(li);
+            });
+        }
+
+        function renderCampaignEndedView(c) {
+            const last = c.last;
+            campaignEls.chip.classList.add("is-ended");
+            campaignEls.chipText.textContent = ct("ended", "Avslutad");
+            campaignEls.mosque.textContent = ct("thanks", "Tack, {mosque}!", { mosque: last.mosque });
+            campaignEls.dates.classList.remove("d-none");
+            campaignEls.dates.textContent = `${campaignDay(last.startMs, "long")} · ${campaignClock(last.startMs)}–${campaignClock(last.endMs)}`;
+            campaignEls.amountLabel.textContent = ct("collected", "Ni samlade");
+            campaignEls.amount.textContent = formatSek(last.total || 0);
+            renderCampaignProgress(last.total || 0, last.goal);
+            renderCampaignTiles([
+                { value: ct("rankValue", "#{rank} av {count}", { rank: last.rank, count: c.campaignCount || last.rank }), label: ct("inRanking", "i topplistan"), accent: true },
+                { value: String(last.count || 0), label: ct("gifts", "Swish-gåvor") }
+            ]);
+            campaignEls.sideActive.classList.add("d-none");
+            campaignEls.sideEnded.classList.remove("d-none");
+
+            // Ranking; the campaign that just ended is always shown
+            const rows = Array.isArray(c.ranking) ? c.ranking.slice() : [];
+            const lastInTop = rows.some((r) => r.id === last.id);
+            campaignEls.ranking.innerHTML = "";
+            const addRow = (r) => {
+                const li = document.createElement("li");
+                if (r.id === last.id) li.className = "is-current";
+                const num = document.createElement("span");
+                num.className = "campaign-rank-num";
+                num.textContent = String(r.rank);
+                const name = document.createElement("span");
+                name.className = "campaign-rank-name";
+                const strong = document.createElement("strong");
+                strong.textContent = r.mosque;
+                const small = document.createElement("small");
+                small.textContent = campaignDay(r.startMs);
+                name.append(strong, small);
+                const amount = document.createElement("span");
+                amount.className = "campaign-rank-amount";
+                amount.dir = "ltr";
+                amount.textContent = formatSek(r.total || 0);
+                li.append(num, name, amount);
+                campaignEls.ranking.appendChild(li);
+            };
+            rows.forEach(addRow);
+            if (!lastInTop) {
+                const gap = document.createElement("li");
+                gap.className = "campaign-rank-gap";
+                gap.setAttribute("aria-hidden", "true");
+                gap.textContent = "⋯";
+                campaignEls.ranking.appendChild(gap);
+                addRow(last);
+            }
+        }
+
+        function renderCampaignMenu(c) {
+            const isActive = c.state === "active";
+            campaignEls.menuStart.classList.toggle("d-none", isActive);
+            campaignEls.menuBox.classList.toggle("d-none", !isActive);
+            campaignEls.viewToggle.checked = isCampaignViewEnabled();
+            if (!isActive) return;
+
+            campaignEls.menuStatus.textContent = ct("runningIn", "Pågår i {mosque}", { mosque: c.mosque });
+            campaignEls.menuTimes.textContent = ct("menuTimes", "Sedan {start} · slutar {end}", {
+                start: campaignClock(c.startMs),
+                end: campaignClock(c.autoEndMs)
+            });
+            const figures = [formatSek(c.total || 0), ct("swishCount", "{count} Swish", { count: c.count || 0 })];
+            if (c.goal > 0) figures.push(ct("goal", "Mål: {goal}", { goal: formatSek(c.goal) }));
+            campaignEls.menuFigures.textContent = figures.join(" · ");
+        }
+
+        // Countdown (optional): ticks every second while it runs.
+        function formatCountdown(ms) {
+            const totalSec = Math.max(0, Math.ceil(ms / 1000));
+            return `${String(Math.floor(totalSec / 60)).padStart(2, "0")}:${String(totalSec % 60).padStart(2, "0")}`;
+        }
+        function updateCampaignTimer() {
+            const c = campaignData;
+            const isActive = !!c && c.state === "active";
+            const remaining = isActive && c.timerEndMs ? c.timerEndMs - campaignServerNow() : 0;
+            const running = remaining > 0;
+            const text = running ? formatCountdown(remaining) : "";
+
+            campaignEls.timer.classList.toggle("d-none", !running);
+            campaignEls.timer.classList.toggle("is-low", running && remaining <= 60000);
+            campaignEls.timerText.textContent = text;
+            if (isActive) campaignEls.bannerMeta.textContent = campaignBannerMeta(c, text);
+            campaignEls.timerBtn.textContent = running ? ct("stopTimer", "Stoppa") : ct("startTimer", "Starta");
+            campaignEls.timerBtn.dataset.running = running ? "1" : "";
+
+            if (running && !campaignTimerInterval) campaignTimerInterval = setInterval(updateCampaignTimer, 1000);
+            if (!running && campaignTimerInterval) {
+                clearInterval(campaignTimerInterval);
+                campaignTimerInterval = null;
+            }
+        }
+
+        // ── Talking to the server ─────────────────────────────────────
+        async function campaignRequest(action, params) {
+            const url = new URL(API_URL);
+            url.searchParams.set("action", action);
+            Object.keys(params || {}).forEach((key) => {
+                const value = params[key];
+                if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
+            });
+            const resp = await fetch(url.toString(), { cache: "no-store" });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return resp.json();
+        }
+
+        function campaignErrorText(res) {
+            switch (res && res.code) {
+                case "WRONG_PIN": return ct("errWrongPin", "Fel PIN.");
+                case "TOO_MANY_ATTEMPTS": return ct("errTooMany", "För många försök. Vänta 10 minuter.");
+                case "NO_PIN": return ct("errNoPin", "PIN är inte inställd på servern ännu.");
+                case "ACTIVE_EXISTS": return ct("errActiveExists", "En kampanj pågår redan.");
+                case "NO_ACTIVE": return ct("errNoActive", "Ingen kampanj pågår.");
+                case "BUSY": return ct("errBusy", "Servern är upptagen, försök igen.");
+                case "BAD_INPUT": return res.field === "mosque" ? ct("errMosque", "Skriv moskéns namn.") : ct("errInput", "Kontrollera fälten.");
+                default: return ct("errNetwork", "Kunde inte nå servern. Försök igen.");
+            }
+        }
+
+        function setCampaignBusy(busy) {
+            campaignBusy = busy;
+            [campaignEls.submitBtn, campaignEls.timerBtn, campaignEls.editBtn, campaignEls.endBtn, campaignEls.startBtn]
+                .forEach((btn) => { btn.disabled = busy; });
+        }
+
+        async function sendCampaignAction(action, params, pin) {
+            if (campaignBusy) return { ok: false, code: "BUSY" };
+            setCampaignBusy(true);
+            try {
+                const res = await campaignRequest(action, Object.assign({}, params, { pin }));
+                if (res && res.ok) {
+                    sessionStorage.setItem(CAMPAIGN_PIN_KEY, pin);
+                    if (res.campaign) renderCampaign(res.campaign);
+                } else if (res && (res.code === "WRONG_PIN" || res.code === "TOO_MANY_ATTEMPTS")) {
+                    sessionStorage.removeItem(CAMPAIGN_PIN_KEY);
+                }
+                return res || { ok: false };
+            } catch (err) {
+                console.warn("Campaign action failed", err);
+                return { ok: false, code: "NETWORK" };
+            } finally {
+                setCampaignBusy(false);
+            }
+        }
+
+        // A gear-menu action: uses the PIN this tab remembers, else asks.
+        async function runCampaignMenuAction(action, params) {
+            const pin = sessionStorage.getItem(CAMPAIGN_PIN_KEY);
+            if (!pin) {
+                openCampaignModal("pin", { action, params });
+                return;
+            }
+            const res = await sendCampaignAction(action, params, pin);
+            if (res.ok) return;
+            if (res.code === "WRONG_PIN") {
+                openCampaignModal("pin", { action, params }, campaignErrorText(res));
+                return;
+            }
+            window.alert(campaignErrorText(res));
+        }
+
+        // ── Start / edit / PIN form ───────────────────────────────────
+        function getCampaignModal() {
+            if (!campaignModalInstance) campaignModalInstance = new bootstrap.Modal(campaignEls.modal);
+            return campaignModalInstance;
+        }
+
+        function showCampaignFormError(text) {
+            campaignEls.formError.textContent = text || "";
+            campaignEls.formError.classList.toggle("d-none", !text);
+        }
+
+        function updateCampaignFormNote() {
+            const mosque = campaignEls.mosqueInput.value.trim() || ct("theMosque", "moskén");
+            let startMs;
+            if (campaignModalMode === "start") {
+                const minutes = Math.max(0, parseInt(campaignEls.minutesInput.value, 10) || 0);
+                startMs = campaignServerNow() - minutes * 60000;
+                campaignEls.fromLabel.textContent = ct("countsFrom", "= räknar från {time}", { time: campaignClock(startMs) });
+                Array.from(campaignEls.quickMinutes.children).forEach((btn) => {
+                    btn.classList.toggle("is-active", Number(btn.dataset.minutes) === minutes);
+                });
+            }
+            const time = campaignModalMode === "edit"
+                ? (campaignEls.startInput.value || "")
+                : campaignClock(startMs);
+            campaignEls.note.textContent = ct("note",
+                "Alla Swish-gåvor från {time} räknas till {mosque}. Kampanjen avslutas automatiskt kl. 02:00.",
+                { time, mosque });
+        }
+
+        async function loadCampaignMosques() {
+            try {
+                const res = await campaignRequest("campaign-mosques");
+                if (!res || !res.ok || !Array.isArray(res.mosques)) return;
+                campaignEls.mosqueList.innerHTML = "";
+                res.mosques.forEach((name) => {
+                    const option = document.createElement("option");
+                    option.value = name;
+                    campaignEls.mosqueList.appendChild(option);
+                });
+            } catch (err) {
+                // the list is a convenience only
+            }
+        }
+
+        function openCampaignModal(mode, pending, errorText) {
+            campaignModalMode = mode;
+            campaignPendingAction = pending || null;
+            const isStart = mode === "start";
+            const isEdit = mode === "edit";
+            const isPin = mode === "pin";
+            const rememberedPin = sessionStorage.getItem(CAMPAIGN_PIN_KEY) || "";
+            const c = campaignData || {};
+
+            campaignEls.modalTitle.textContent = isStart ? ct("start", "Starta kampanj")
+                : isEdit ? ct("editTitle", "Ändra kampanj") : ct("pinTitle", "Ange PIN");
+            campaignEls.submitBtn.textContent = isStart ? ct("start", "Starta kampanj")
+                : isEdit ? ct("save", "Spara") : ct("continue", "Fortsätt");
+
+            campaignEls.mosqueField.classList.toggle("d-none", isPin);
+            campaignEls.minutesField.classList.toggle("d-none", !isStart);
+            campaignEls.startField.classList.toggle("d-none", !isEdit);
+            campaignEls.goalField.classList.toggle("d-none", isPin);
+            campaignEls.pinField.classList.toggle("d-none", !isPin && !!rememberedPin);
+            campaignEls.note.classList.toggle("d-none", isPin);
+
+            if (isStart) {
+                campaignEls.mosqueInput.value = "";
+                campaignEls.minutesInput.value = "0";
+                campaignEls.goalInput.value = "";
+            } else if (isEdit && c.state === "active") {
+                campaignEls.mosqueInput.value = c.mosque || "";
+                campaignEls.startInput.value = campaignClock(c.startMs);
+                campaignEls.goalInput.value = c.goal > 0 ? String(c.goal) : "";
+            }
+            campaignEls.pinInput.value = isPin ? "" : rememberedPin;
+            showCampaignFormError(errorText || "");
+            if (!isPin) {
+                updateCampaignFormNote();
+                loadCampaignMosques();
+            }
+
+            campaignEls.modal.addEventListener("shown.bs.modal", () => {
+                const first = isPin ? campaignEls.pinInput : campaignEls.mosqueInput;
+                first.focus();
+            }, { once: true });
+            getCampaignModal().show();
+        }
+
+        CAMPAIGN_QUICK_MINUTES.forEach((minutes) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "campaign-chip-btn";
+            btn.dataset.minutes = String(minutes);
+            btn.textContent = minutes === 0 ? ct("now", "Nu") : String(minutes);
+            btn.addEventListener("click", () => {
+                campaignEls.minutesInput.value = String(minutes);
+                updateCampaignFormNote();
+            });
+            campaignEls.quickMinutes.appendChild(btn);
+        });
+        [campaignEls.minutesInput, campaignEls.mosqueInput, campaignEls.startInput]
+            .forEach((input) => input.addEventListener("input", updateCampaignFormNote));
+
+        campaignEls.form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            showCampaignFormError("");
+
+            const pin = (campaignEls.pinInput.value || sessionStorage.getItem(CAMPAIGN_PIN_KEY) || "").trim();
+            if (!pin) {
+                campaignEls.pinField.classList.remove("d-none");
+                showCampaignFormError(ct("errPinMissing", "Skriv PIN."));
+                campaignEls.pinInput.focus();
+                return;
+            }
+
+            let action;
+            let params;
+            if (campaignModalMode === "start" || campaignModalMode === "edit") {
+                const mosque = campaignEls.mosqueInput.value.trim();
+                if (!mosque) {
+                    showCampaignFormError(ct("errMosque", "Skriv moskéns namn."));
+                    campaignEls.mosqueInput.focus();
+                    return;
+                }
+                const goal = campaignEls.goalInput.value.replace(/\s/g, "");
+                if (campaignModalMode === "start") {
+                    action = "campaign-start";
+                    params = { mosque, minutesAgo: String(Math.max(0, parseInt(campaignEls.minutesInput.value, 10) || 0)), goal };
+                } else {
+                    action = "campaign-update";
+                    params = { mosque, start: campaignEls.startInput.value, goal };
+                }
+            } else if (campaignPendingAction) {
+                action = campaignPendingAction.action;
+                params = campaignPendingAction.params;
+            } else {
+                action = "campaign-unlock";
+                params = {};
+            }
+
+            const res = await sendCampaignAction(action, params, pin);
+            if (res.ok) {
+                campaignPendingAction = null;
+                getCampaignModal().hide();
+                return;
+            }
+            showCampaignFormError(campaignErrorText(res));
+            if (res.code === "WRONG_PIN") {
+                campaignEls.pinField.classList.remove("d-none");
+                campaignEls.pinInput.value = "";
+                campaignEls.pinInput.focus();
+            }
+        });
+
+        // ── Gear-menu buttons ─────────────────────────────────────────
+        campaignEls.startBtn.addEventListener("click", () => openCampaignModal("start"));
+        campaignEls.editBtn.addEventListener("click", () => openCampaignModal("edit"));
+        campaignEls.endBtn.addEventListener("click", () => {
+            const mosque = (campaignData && campaignData.mosque) || "";
+            if (!window.confirm(ct("confirmEnd", "Avsluta kampanjen i {mosque} nu?", { mosque }))) return;
+            runCampaignMenuAction("campaign-end", {});
+        });
+        campaignEls.timerBtn.addEventListener("click", () => {
+            if (campaignEls.timerBtn.dataset.running) {
+                runCampaignMenuAction("campaign-timer", { minutes: "0" });
+                return;
+            }
+            const minutes = Math.min(180, Math.max(1, parseInt(campaignEls.timerInput.value, 10) || 10));
+            campaignEls.timerInput.value = String(minutes);
+            runCampaignMenuAction("campaign-timer", { minutes: String(minutes) });
+        });
+        campaignEls.viewToggle.addEventListener("change", () => {
+            localStorage.setItem(CAMPAIGN_VIEW_KEY, String(campaignEls.viewToggle.checked));
+            renderCampaign();
+        });
+        window.addEventListener("languageChanged", () => {
+            Array.from(campaignEls.quickMinutes.children).forEach((btn) => {
+                if (btn.dataset.minutes === "0") btn.textContent = ct("now", "Nu");
+            });
+            renderCampaign();
+        });
+        renderCampaign();
 
         $(function () {
             $("#contact-us-placeholder").load("/contact-us.html", function () {

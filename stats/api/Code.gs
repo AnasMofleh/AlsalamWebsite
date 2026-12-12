@@ -412,3 +412,39 @@ function json_(obj) {
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
+
+// ── One-time cleanup — run cleanupOldDedupProperties() from the editor ──
+// An earlier version of this script saved one "processed:h|<hash>" script
+// property per payment to catch duplicates. Duplicates are now caught from
+// the sheet (getRecentSourceTimestamps_), so nothing reads those keys. They
+// fill the 500 KB property storage and, being over 50, make the editor's
+// "Script properties" page read-only (so CAMPAIGN_PIN can't be added there).
+// Deletes only keys that start with OLD_DEDUP_PROPERTY_PREFIX_; every other
+// property is kept as it is.
+var OLD_DEDUP_PROPERTY_PREFIX_ = 'processed:h|';
+
+function cleanupOldDedupProperties() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var all = props.getProperties();
+    var keep = {};
+    var removed = 0;
+    Object.keys(all).forEach(function (key) {
+      if (key.indexOf(OLD_DEDUP_PROPERTY_PREFIX_) === 0) {
+        removed += 1;
+      } else {
+        keep[key] = all[key];
+      }
+    });
+
+    if (removed > 0) {
+      props.setProperties(keep, true); // true = delete every property not in `keep`
+    }
+    Logger.log('Removed ' + removed + ' old "' + OLD_DEDUP_PROPERTY_PREFIX_ + '" properties. ' +
+      'Kept ' + Object.keys(keep).length + ': ' + Object.keys(keep).join(', '));
+  } finally {
+    lock.releaseLock();
+  }
+}
