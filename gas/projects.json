@@ -90,6 +90,7 @@
       "files": [
         "Code.gs",
         "get.gs",
+        "campaign.gs",
         "testDoPost.gs"
       ]
     },

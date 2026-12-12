@@ -1,9 +1,24 @@
 function doGet(e) {
   try {
+    // Mosque campaign changes (campaign.gs): ?action=campaign-…
+    var action = String((e && e.parameter && e.parameter.action) || '');
+    if (action) {
+      return json_(handleCampaignAction_(action, e.parameter));
+    }
+
     var sheet = getOrCreateSheet_('Sheet1');
     ensureHeader_(sheet);
 
     var summary = buildSummary_(sheet);
+
+    // The running (or last) mosque campaign. A failure here must never
+    // stop the page from getting its totals.
+    try {
+      summary.campaign = getCampaignForDisplay_(sheet);
+    } catch (campaignErr) {
+      summary.campaign = { state: 'error', error: String(campaignErr) };
+    }
+
     return json_({ ok: true, data: summary });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -25,7 +40,7 @@ function buildSummary_(sheet) {
   var last5 = [];
   if (lastRow > 1) {
     var rowsToRead = Math.min(5, lastRow - 1);
-    var values = sheet.getRange(2, 1, rowsToRead, 5).getValues();
+    var values = sheet.getRange(2, 1, rowsToRead, DATA_SOURCE_TS_COLUMN_).getValues();
     var tz = Session.getScriptTimeZone();
 
     last5 = values.map(function (r) {
@@ -34,7 +49,8 @@ function buildSummary_(sheet) {
         time: formatTimeValue_(r[1], tz),
         account: String(r[2] == null ? '' : r[2]),
         amount: parseAmountValue_(r[3]),
-        message: String(r[4] == null ? '' : r[4])
+        message: String(r[4] == null ? '' : r[4]),
+        ts: paymentRowTimeMs_(r, tz) || 0   // exact time (ms), used by the campaign view
       };
     });
   }
