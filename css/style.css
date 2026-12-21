@@ -1237,13 +1237,8 @@ html[dir="rtl"] .hero-row {
 
   }
 
-  .row {
-    display: flex;
-    flex-direction: column-reverse;
-    /* Stack cards vertically */
-    align-items: center;
-
-  }
+  /* Rows keep Bootstrap's own stacking (page order). The homepage hero sets
+     its own mobile order further down (.hero-row). */
 
   /* Remove scale and large outlines that force overflow */
 
