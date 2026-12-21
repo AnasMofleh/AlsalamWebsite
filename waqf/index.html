@@ -118,6 +118,23 @@
         .waqf-tier-amount { font-size: 1.8rem; font-weight: 800; color: #196F15; }
         .waqf-tier .donation-btn { width: 100%; margin-top: 14px; }
 
+        .waqf-card.waqf-gofundme {
+            display: flex; align-items: center; gap: 20px;
+            height: auto; margin-top: 24px; padding: 22px 26px;
+        }
+        .waqf-gofundme-icon {
+            width: 56px; height: 56px; border-radius: 16px; flex: 0 0 auto;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; background: #eef6ee; color: #196F15;
+        }
+        .waqf-gofundme-text { flex: 1 1 auto; }
+        .waqf-gofundme-text h5 { font-weight: 800; margin-bottom: 4px; }
+        .waqf-gofundme .donation-btn { flex: 0 0 auto; }
+        @media (max-width: 767.98px) {
+            .waqf-card.waqf-gofundme { flex-direction: column; text-align: center; }
+            .waqf-gofundme .donation-btn { width: 100%; }
+        }
+
         .waqf-bankgiro-number {
             font-size: 2rem; font-weight: 800; letter-spacing: .06em; color: #15546F;
             direction: ltr; text-align: center; margin: 10px 0;
@@ -357,6 +374,14 @@
                         <a href="/donations/#monthly" class="donation-btn w-100" data-i18n="waqf.donate-monthly-cta">Bli månadsgivare</a>
                     </div>
                 </div>
+            </div>
+            <div class="waqf-card waqf-gofundme">
+                <div class="waqf-gofundme-icon"><i class="fas fa-globe-europe" aria-hidden="true"></i></div>
+                <div class="waqf-gofundme-text">
+                    <h5 data-i18n="waqf.donate-gofundme-title">Ger du från utlandet?</h5>
+                    <p class="text-muted mb-0" data-i18n="waqf.donate-gofundme-body">Familj och vänner utanför Sverige kan ge till samma insamling via GoFundMe – med kort, var de än bor.</p>
+                </div>
+                <a href="https://www.gofundme.com/f/Sadaqah-Jariyah-mosque" class="donation-btn" target="_blank" rel="noopener" data-i18n="waqf.donate-gofundme-cta">Donera via GoFundMe</a>
             </div>
             <p class="text-center text-muted mt-3 mb-0" data-i18n="waqf.donate-note">Alla belopp redovisas i svenska kronor (SEK).</p>
         </section>
