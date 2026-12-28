@@ -1,5 +1,5 @@
 /**
- * Bank statistics for the admin portal (/admin/bank.html) + admin settings.
+ * Bank statistics for the admin portal (/admin/bank.html).
  *
  * The admin page reads Swedbank statement exports (Excel or CSV) in the
  * browser and sends each one here as clean rows. Rows are stored in a Google
@@ -10,6 +10,10 @@
  *   Konton          account number → name (Skola, Waqf, Drift …)
  *   Uppladdningar   every import: account, period, rows, replaced rows, file
  *   Kategoriregler  ordered rules that sort transactions into categories
+ *   Swish-givare    everyone who has swished to us: number, count, totals,
+ *                   first/last date, per-year sums. Rebuilt from Transaktioner
+ *                   whenever the statistics are recomputed; the columns Namn
+ *                   and Anteckning are typed by people and always kept.
  *
  * OVERLAPPING FILES: an import replaces, for its account, every stored
  * transaction booked inside the file's period (from the file header, widened
@@ -26,13 +30,13 @@
  *   bank-stats     aggregated statistics (refresh=1 forces a recompute)
  *   bank-accounts  rename accounts            accounts=[{id,name}]
  *   bank-rules     replace the category rules rules=[[pattern,dir,category]]
- *   get-config / save-config   admin settings (link to the Looker report)
+ *   bank-donors    the Swish donor list (all rows of Swish-givare)
+ *   bank-donor     save the name and note of one donor   phone, name, note
  *
- * FIRST TIME: this file uses Google Sheets, a new permission for the project.
- * After the deploy, open the project in the Apps Script editor, pick the
- * function setupBank and press Run once, then accept. Until then the web app
- * answers every request (receipts and certificates too) with an
- * authorization error.
+ * FIRST TIME: this file uses Google Sheets, a permission the project did not
+ * need before. Open the project in the Apps Script editor, pick the function
+ * setupBank and press Run once, then accept. Until then the bank actions fail
+ * with an authorization error (the receipt and certificate actions keep working).
  */
 
 const BANK = {
@@ -48,6 +52,10 @@ const BANK = {
   UPLOAD_HEADERS: ['Id', 'Tid', 'Konto', 'Period från', 'Period till', 'Ersatt från', 'Ersatt till',
                    'Rader', 'Ersatta rader', 'Filnamn', 'Export skapad', 'Fil i Drive'],
   RULE_HEADERS: ['Mönster', 'Riktning', 'Kategori'],
+  DONORS: 'Swish-givare',
+  // Then one "Summa YYYY" column per year. Namn and Anteckning are typed by people and kept on rebuild.
+  DONOR_HEADERS: ['Telefon', 'Namn', 'Anteckning', 'Antal swishar', 'Totalt (kr)', 'Första', 'Senaste',
+                  'Senaste belopp', 'Konton'],
   MAX_ROWS_PER_FILE: 60000,
   TOP_MONTH: 15,
   TOP_YEAR: 40
@@ -97,27 +105,9 @@ function handleBank(e, action) {
   if (action === 'bank-stats') return jsonResponse(bankStats_(e.parameter.refresh === '1'));
   if (action === 'bank-accounts') return jsonResponse(bankSaveAccounts_(e));
   if (action === 'bank-rules') return jsonResponse(bankSaveRules_(e));
+  if (action === 'bank-donors') return jsonResponse(bankDonors_());
+  if (action === 'bank-donor') return jsonResponse(bankSaveDonor_(e));
   return jsonResponse({ success: false, error: 'Unknown action: ' + action });
-}
-
-function handleConfig(e, action) {
-  if (!isAdminRequest_(e)) {
-    return jsonResponse({ success: false, error: 'Fel lösenord. Logga in på nytt i /admin/.' });
-  }
-  const props = PropertiesService.getScriptProperties();
-  if (action === 'save-config') {
-    const raw = String(e.parameter.lookerUrl || '').trim();
-    if (!raw) {
-      props.deleteProperty('LOOKER_REPORT_URL');
-    } else {
-      const url = canonicalLookerUrl_(raw);
-      if (!url) {
-        return jsonResponse({ success: false, error: 'Det där ser inte ut som en länk till en Looker Studio-rapport.' });
-      }
-      props.setProperty('LOOKER_REPORT_URL', url);
-    }
-  }
-  return jsonResponse({ success: true, lookerUrl: props.getProperty('LOOKER_REPORT_URL') || '' });
 }
 
 /** Run once from the Apps Script editor: approves the Sheets permission and creates the sheet. */
@@ -130,13 +120,6 @@ function isAdminRequest_(e) {
   const password = String(e.parameter.password || '').trim();
   const adminPassword = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
   return !!adminPassword && password === adminPassword;
-}
-
-/** Looker Studio report link → https://lookerstudio.google.com/reporting/<id>[/page/<page>], or '' */
-function canonicalLookerUrl_(raw) {
-  const m = /^https:\/\/(?:lookerstudio|datastudio)\.google\.com\/(?:u\/\d+\/)?(?:embed\/)?reporting\/([\w-]{10,})(?:\/page\/([\w-]+))?/i.exec(raw);
-  if (!m) return '';
-  return 'https://lookerstudio.google.com/reporting/' + m[1] + (m[2] ? '/page/' + m[2] : '');
 }
 
 // ── Sheet setup ───────────────────────────────────────────────
@@ -415,6 +398,9 @@ function bankSaveRules_(e) {
 
 // ── Action: bank-stats ────────────────────────────────────────
 
+// Bump when the shape of the statistics changes, so an old cache file is not served
+const BANK_STATS_SCHEMA = 2;
+
 function bankStats_(forceRefresh) {
   const ss = bankSpreadsheet_(false);
   if (!ss) return { success: true, empty: true, accounts: [], rules: BANK_DEFAULT_RULES };
@@ -422,15 +408,38 @@ function bankStats_(forceRefresh) {
   const version = props.getProperty('BANK_DATA_VERSION') || '0';
   const cacheId = props.getProperty('BANK_STATS_FILE_ID');
 
-  if (cacheId && !forceRefresh) {
+  if (cacheId && !forceRefresh && ss.getSheetByName(BANK.DONORS)) {
     try {
       const cached = JSON.parse(DriveApp.getFileById(cacheId).getBlob().getDataAsString());
-      if (cached.version === version) return cached;
+      if (cached.version === version && cached.schema === BANK_STATS_SCHEMA) return cached;
     } catch (err) { /* recompute */ }
   }
 
-  const stats = computeBankStats_(ss);
+  // Under the lock, so a name saved from the donor list is never overwritten by a rebuild
+  const lock = LockService.getScriptLock();
+  const locked = lock.tryLock(30000);
+  let stats;
+  try {
+    stats = computeBankStats_(ss);
+    if (locked) {
+      try {
+        const tab = writeSwishDonors_(ss, stats._donors, stats._notes, stats.accounts);
+        stats.donorTabUrl = ss.getUrl() + '#gid=' + tab.getSheetId();
+      } catch (err) {
+        stats.donorWarning = 'Fliken Swish-givare kunde inte uppdateras: ' + err.message;
+      }
+    }
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+  delete stats._donors;
+  delete stats._notes;
+  if (!stats.donorTabUrl) {
+    const tab = ss.getSheetByName(BANK.DONORS);
+    if (tab) stats.donorTabUrl = ss.getUrl() + '#gid=' + tab.getSheetId();
+  }
   stats.version = version;
+  stats.schema = BANK_STATS_SCHEMA;
   stats.success = true;
   const json = JSON.stringify(stats);
   try {
@@ -453,10 +462,14 @@ function computeBankStats_(ss) {
   const compiled = compileRules_(rules);
   const uploads = readUploads_(ss);
 
+  const notes = readDonorNotes_(ss);   // phone → { name, note } typed in Swish-givare
+
   const tx = bankSheet_(ss, BANK.TX);
   const last = tx.getLastRow();
   const values = last > 1 ? tx.getRange(2, 1, last - 1, 9).getValues() : [];
 
+  const donors = {};   // phone → { n, sum, first, last, lastOrder, lastAmount, acc: {id}, years: {yyyy: sum} }
+  const sw = {};       // scope (account id or 'all') → Swish donors per month and year
   const months = {};   // acc → ym → [in, out, nIn, nOut]
   const cats = {};     // acc → ym → { in: {cat: [sum, n]}, ut: {...} }
   const cpM = {};      // acc → ym → { in: {key: [name, sum, n]}, ut: {...} }
@@ -493,6 +506,29 @@ function computeBankStats_(ss) {
     cv[0] += amount; cv[1]++;
 
     const cp = counterparty_(type, ref);
+    if (cp.phone && notes[cp.phone] && notes[cp.phone].name) {
+      cp.name = notes[cp.phone].name + ' · ' + formatPhone_(cp.phone);
+    }
+
+    // Incoming Swish: who gave, how often and how much
+    if (dir === 'in' && /^swish/i.test(type)) {
+      addSwish_(sw, acc, booked, cp.phone, amount);
+      addSwish_(sw, 'all', booked, cp.phone, amount);
+      if (cp.phone) {
+        const d = donors[cp.phone] || (donors[cp.phone] =
+          { n: 0, sum: 0, first: booked, last: '', lastOrder: -1, lastAmount: 0, acc: {}, years: {} });
+        const order = Number(r[8]) || 0;
+        d.n++;
+        d.sum += amount;
+        if (booked < d.first) d.first = booked;
+        if (booked > d.last || (booked === d.last && order >= d.lastOrder)) {
+          d.last = booked; d.lastOrder = order; d.lastAmount = amount;
+        }
+        d.acc[acc] = true;
+        d.years[yyyy] = (d.years[yyyy] || 0) + amount;
+      }
+    }
+
     addCp_(obj_(obj_(cpM, acc), ym), dir, cp, amount);
     addCp_(obj_(obj_(cpY, acc), yyyy), dir, cp, amount);
 
@@ -571,10 +607,202 @@ function computeBankStats_(ss) {
     cpYear: cpY,
     balance: balance,
     uncategorized: uncategorized,
+    swish: finishSwish_(sw),
     rules: rules,
     uploads: uploads.slice(-30).reverse(),
-    sheetUrl: ss.getUrl()
+    sheetUrl: ss.getUrl(),
+    _donors: donors,   // for the Swish-givare tab; removed before the stats are sent
+    _notes: notes
   };
+}
+
+// ── Swish donors ──────────────────────────────────────────────
+
+function addSwish_(sw, scope, booked, phone, amount) {
+  const s = sw[scope] || (sw[scope] = { first: {}, m: {}, y: {} });
+  [[s.m, booked.slice(0, 7)], [s.y, booked.slice(0, 4)]].forEach(function (pair) {
+    const b = pair[0][pair[1]] || (pair[0][pair[1]] = { p: {}, sum: 0, n: 0, nx: 0, sumx: 0 });
+    if (phone) { b.p[phone] = true; b.sum += amount; b.n++; } else { b.nx++; b.sumx += amount; }
+  });
+  if (phone && (!s.first[phone] || booked < s.first[phone])) s.first[phone] = booked;
+}
+
+/**
+ * scope → { donors: unique numbers ever, m: {ym: row}, y: {yyyy: row} } where
+ * row = [unique donors, new donors (first Swish ever, in this scope, falls in
+ * the period), sum, swishes, swishes without a number, their sum].
+ */
+function finishSwish_(sw) {
+  const out = {};
+  Object.keys(sw).forEach(function (scope) {
+    const s = sw[scope];
+    const res = { donors: Object.keys(s.first).length, m: {}, y: {} };
+    [[s.m, res.m, 7], [s.y, res.y, 4]].forEach(function (t) {
+      Object.keys(t[0]).forEach(function (k) {
+        const b = t[0][k];
+        const phones = Object.keys(b.p);
+        const fresh = phones.filter(function (p) { return s.first[p].slice(0, t[2]) === k; }).length;
+        t[1][k] = [phones.length, fresh, round2_(b.sum), b.n, b.nx, round2_(b.sumx)];
+      });
+    });
+    out[scope] = res;
+  });
+  return out;
+}
+
+function donorSheet_(ss) {
+  let sheet = ss.getSheetByName(BANK.DONORS);
+  if (sheet) return sheet;
+  sheet = ss.insertSheet(BANK.DONORS);
+  setupSheet_(sheet, BANK.DONOR_HEADERS);
+  sheet.setFrozenColumns(1);
+  sheet.getRange('A1').setNote('Byggs om från Transaktioner varje gång statistiken räknas om.');
+  sheet.getRange('B1').setNote('Skriv namnet här (eller i bankens admin-sida). Namn och Anteckning behålls när listan byggs om.');
+  sheet.getRange('C1').setNote('Fri anteckning, behålls när listan byggs om.');
+  return sheet;
+}
+
+/** Header name → column index (0-based), from row 1 of the donor tab. */
+function donorColumns_(sheet) {
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const head = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h).trim(); });
+  const col = function (name) { return head.indexOf(name); };
+  return { head: head, phone: col('Telefon'), name: col('Namn'), note: col('Anteckning') };
+}
+
+/** phone → { name, note } for every row where someone typed a name or a note. */
+function readDonorNotes_(ss) {
+  const out = {};
+  const sheet = ss.getSheetByName(BANK.DONORS);
+  if (!sheet || sheet.getLastRow() < 2) return out;
+  const c = donorColumns_(sheet);
+  if (c.phone < 0) return out;
+  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, c.head.length).getValues();
+  values.forEach(function (r) {
+    const phone = normPhone_(r[c.phone]);
+    const name = c.name >= 0 ? String(r[c.name] || '').trim() : '';
+    const note = c.note >= 0 ? String(r[c.note] || '').trim() : '';
+    if (phone && (name || note)) out[phone] = { name: name, note: note };
+  });
+  return out;
+}
+
+/** Rebuild the Swish-givare tab: one row per number, biggest giver first. */
+function writeSwishDonors_(ss, donors, notes, accounts) {
+  const accName = {};
+  accounts.forEach(function (a) { accName[a.id] = a.name || '…' + a.id.slice(-4); });
+  const years = {};
+  Object.keys(donors).forEach(function (p) { Object.keys(donors[p].years).forEach(function (y) { years[y] = true; }); });
+  const yearList = Object.keys(years).sort().reverse();
+  const headers = BANK.DONOR_HEADERS.concat(yearList.map(function (y) { return 'Summa ' + y; }));
+
+  // People typed in by hand stay, even without a Swish in the data
+  const phones = Object.keys(donors);
+  Object.keys(notes).forEach(function (p) { if (!donors[p]) phones.push(p); });
+
+  const rows = phones.map(function (p) {
+    const d = donors[p];
+    const nt = notes[p] || {};
+    const row = [formatPhone_(p), cellText_(nt.name || ''), cellText_(nt.note || '')];
+    if (!d) return row.concat([0, 0, '', '', '', ''], yearList.map(function () { return ''; }));
+    return row.concat(
+      [d.n, round2_(d.sum), d.first, d.last, round2_(d.lastAmount),
+       Object.keys(d.acc).map(function (id) { return accName[id] || '…' + id.slice(-4); }).sort().join(', ')],
+      yearList.map(function (y) { return d.years[y] ? round2_(d.years[y]) : ''; }));
+  }).sort(function (a, b) { return (b[4] - a[4]) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0); });
+
+  const sheet = donorSheet_(ss);
+  sheet.clearContents();
+  if (sheet.getMaxColumns() < headers.length) sheet.insertColumnsAfter(sheet.getMaxColumns(), headers.length - sheet.getMaxColumns());
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  if (rows.length) {
+    const needed = rows.length + 1 - sheet.getMaxRows();
+    if (needed > 0) sheet.insertRowsAfter(sheet.getMaxRows(), needed);
+    sheet.getRange(2, 1, rows.length, 3).setNumberFormat('@');       // phone, name, note as text
+    sheet.getRange(2, 6, rows.length, 2).setNumberFormat('@');       // dates stay yyyy-mm-dd
+    sheet.getRange(2, 5, rows.length, 1).setNumberFormat('#,##0');
+    sheet.getRange(2, 8, rows.length, 1).setNumberFormat('#,##0');
+    if (yearList.length) sheet.getRange(2, 10, rows.length, yearList.length).setNumberFormat('#,##0');
+    sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  }
+  return sheet;
+}
+
+// ── Action: bank-donors / bank-donor ──────────────────────────
+
+function bankDonors_() {
+  const stats = bankStats_(false);   // rebuilds the tab first when the data changed
+  const ss = bankSpreadsheet_(false);
+  const sheet = ss && ss.getSheetByName(BANK.DONORS);
+  if (!sheet) return { success: true, donors: [], years: [], tabUrl: '', warning: stats.donorWarning || '' };
+  const c = donorColumns_(sheet);
+  const at = function (name) { return c.head.indexOf(name); };
+  const iN = at('Antal swishar'), iSum = at('Totalt (kr)'), iFirst = at('Första'), iLast = at('Senaste'),
+    iLastAmt = at('Senaste belopp'), iAcc = at('Konton');
+  const yearCols = [];
+  c.head.forEach(function (h, i) { if (/^Summa \d{4}$/.test(h)) yearCols.push([h.slice(6), i]); });
+  const values = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, c.head.length).getValues() : [];
+  const num = function (v) { return Number(v) || 0; };
+  const donors = values.filter(function (r) { return c.phone >= 0 && normPhone_(r[c.phone]); }).map(function (r) {
+    return {
+      phone: String(r[c.phone]).trim(),
+      name: c.name >= 0 ? String(r[c.name] || '').trim() : '',
+      note: c.note >= 0 ? String(r[c.note] || '').trim() : '',
+      n: iN >= 0 ? num(r[iN]) : 0,
+      sum: iSum >= 0 ? num(r[iSum]) : 0,
+      first: iFirst >= 0 ? toIso_(r[iFirst]) : '',
+      last: iLast >= 0 ? toIso_(r[iLast]) : '',
+      lastAmount: iLastAmt >= 0 ? num(r[iLastAmt]) : 0,
+      accounts: iAcc >= 0 ? String(r[iAcc] || '') : '',
+      years: yearCols.map(function (yc) { return num(r[yc[1]]); })
+    };
+  });
+  return {
+    success: true,
+    donors: donors,
+    years: yearCols.map(function (yc) { return yc[0]; }),
+    tabUrl: ss.getUrl() + '#gid=' + sheet.getSheetId(),
+    warning: stats.donorWarning || ''
+  };
+}
+
+function bankSaveDonor_(e) {
+  const phone = normPhone_(e.parameter.phone);
+  if (!phone) return { success: false, error: 'Telefonnumret saknas.' };
+  const name = String(e.parameter.name || '').trim().substring(0, 80);
+  const note = String(e.parameter.note || '').trim().substring(0, 300);
+  const ss = bankSpreadsheet_(false);
+  if (!ss) return { success: false, error: 'Ingen bankdata än.' };
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return { success: false, error: 'Försök igen om en stund.' };
+  try {
+    const sheet = donorSheet_(ss);
+    const c = donorColumns_(sheet);
+    if (c.phone < 0 || c.name < 0 || c.note < 0) {
+      return { success: false, error: 'Kolumnerna Telefon, Namn och Anteckning saknas i fliken ' + BANK.DONORS + '.' };
+    }
+    const last = sheet.getLastRow();
+    const cells = last > 1 ? sheet.getRange(2, c.phone + 1, last - 1, 1).getValues() : [];
+    let row = -1;
+    for (let i = 0; i < cells.length; i++) {
+      if (normPhone_(cells[i][0]) === phone) { row = i + 2; break; }
+    }
+    if (row < 0) return { success: false, error: 'Numret finns inte i listan. Uppdatera sidan och försök igen.' };
+    sheet.getRange(row, c.name + 1).setNumberFormat('@').setValue(cellText_(name));
+    sheet.getRange(row, c.note + 1).setNumberFormat('@').setValue(cellText_(note));
+    bumpBankVersion_();   // the name shows up in the statistics too
+    return { success: true, phone: formatPhone_(phone), name: name, note: note };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Any way of writing a number → international digits (070… → 4670…), or '' */
+function normPhone_(v) {
+  let d = String(v == null ? '' : v).replace(/\D/g, '');
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  else if (d.charAt(0) === '0') d = '46' + d.slice(1);
+  return d.length >= 7 && d.length <= 15 ? d : '';
 }
 
 // ── Categories and counterparties ─────────────────────────────
@@ -603,10 +831,11 @@ function categorize_(compiled, type, ref, dir) {
 
 /** Who paid or got paid: the Swish number, the merchant or recipient, or the payment type. */
 function counterparty_(type, ref) {
-  let name;
+  let name, phone = '';
   const sw = /^swish\s*\+?(\d[\d\s-]{6,})/i.exec(type);
   if (sw) {
-    name = 'Swish ' + formatPhone_(sw[1].replace(/\D/g, ''));
+    phone = normPhone_(sw[1]);
+    name = 'Swish ' + (phone ? formatPhone_(phone) : sw[1].trim());
   } else if (/^swish/i.test(type)) {
     name = 'Swish (nummer saknas)';
   } else if (/^insättning/i.test(type)) {
@@ -616,7 +845,7 @@ function counterparty_(type, ref) {
   } else {
     name = String(type).replace(/\s+\d[\d\s-]*$/, '').trim() || 'Okänd';
   }
-  return { key: name.toUpperCase(), name: name };
+  return { key: name.toUpperCase(), name: name, phone: phone };
 }
 
 function addCp_(byPeriod, dir, cp, amount) {
@@ -628,6 +857,8 @@ function addCp_(byPeriod, dir, cp, amount) {
 function formatPhone_(d) {
   // +46 7X XXX XX XX → 07X-XXX XX XX
   if (/^467\d{8}$/.test(d)) return '0' + d.slice(2, 4) + '-' + d.slice(4, 7) + ' ' + d.slice(7, 9) + ' ' + d.slice(9);
+  // Swish business numbers: 123 XXX XX XX
+  if (/^123\d{7}$/.test(d)) return d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6, 8) + ' ' + d.slice(8);
   return '+' + d;
 }
 

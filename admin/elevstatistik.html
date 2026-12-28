@@ -34,60 +34,20 @@
     <!-- Template Stylesheet -->
     <link href="css/style.css" rel="stylesheet">
 
+    <!-- Shared dashboard look -->
+    <link href="admin/dashkit.css" rel="stylesheet">
+
     <style>
-        :root { --admin-primary: #15546F; --admin-bg: #f5f7fa; }
-        [hidden] { display: none !important; }
-        body { background: var(--admin-bg); }
-
-        .stat-page { max-width: 1240px; margin: 0 auto; padding: 24px 16px 80px; }
-        .stat-toolbar {
-            background: #fff; border-radius: 16px; padding: 14px 20px;
-            display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.04); margin-bottom: 20px;
-        }
-        .stat-toolbar a { color: var(--admin-primary); text-decoration: none; font-weight: 700; }
-        .stat-toolbar-title { font-weight: 800; color: #22332a; }
-        .stat-toolbar-logout {
-            margin-inline-start: auto; background: var(--admin-primary); color: #fff;
-            border: none; border-radius: 10px; padding: 8px 16px; font-weight: 700; cursor: pointer;
-        }
-        .admin-card {
-            background: #fff; border-radius: 20px; padding: 24px;
-            box-shadow: 0 2px 16px rgba(0,0,0,0.05); margin-bottom: 24px;
-        }
-        .admin-card h5 { font-weight: 700; color: #22332a; margin-bottom: 8px; }
-        .note { color: #4b5f52; font-size: .92rem; }
-
-        .report-frame {
-            width: 100%; height: calc(100vh - 230px); min-height: 620px;
-            border: 0; border-radius: 12px; background: #f0f2f4; display: block;
-        }
-        .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
-        .btn-primary-admin, .btn-secondary-admin {
-            border-radius: 12px; padding: 10px 18px; font-weight: 700; font-size: .95rem; cursor: pointer; text-decoration: none;
-            display: inline-flex; align-items: center; gap: 8px;
-        }
-        .btn-primary-admin { background: var(--admin-primary); color: #fff; border: none; }
-        .btn-primary-admin:hover { color: #fff; }
-        .btn-secondary-admin { background: #fff; color: var(--admin-primary); border: 2px solid var(--admin-primary); }
-        .btn-primary-admin:disabled { opacity: .5; cursor: not-allowed; }
-
         .url-row { display: flex; gap: 10px; flex-wrap: wrap; }
-        .url-row input {
-            flex: 1 1 380px; height: 46px; padding: 0 14px; border: 2px solid #dee2e6; border-radius: 12px;
-            font-family: inherit; font-size: .95rem;
-        }
-        .url-row input:focus { outline: none; border-color: var(--admin-primary); box-shadow: 0 0 0 4px rgba(21,84,111,0.08); }
-
-        .admin-feedback { margin-top: 12px; padding: 12px 16px; border-radius: 14px; font-weight: 600; display: none; }
-        .admin-feedback.success { display: block; background: #e8f5e9; color: #1e6b28; border: 1px solid #cfe8d1; }
-        .admin-feedback.error { display: block; background: #fdecea; color: #a33; border: 1px solid #f3c6c6; }
-        .admin-feedback.info { display: block; background: #e8f0f4; color: var(--admin-primary); border: 1px solid #cfdfe7; }
-
-        details.help { margin-top: 14px; font-size: .9rem; color: #4b5f52; }
-        details.help summary { cursor: pointer; font-weight: 700; color: var(--admin-primary); }
-        details.help ol { margin: 10px 0 0; padding-inline-start: 20px; }
-        details.help li { margin-bottom: 6px; }
+        .url-row .dash-input { flex: 1 1 380px; }
+        .connected { font-size: .92rem; color: #4b5f52; margin-bottom: 12px; }
+        .connected a { color: var(--admin-primary); font-weight: 700; }
+        #fifs-note a { color: var(--admin-primary); font-weight: 700; }
+        .src-line { font-size: .85rem; color: #4b5f52; margin: 0 4px 16px; }
+        .src-line a { color: var(--admin-primary); font-weight: 700; }
+        .src-line .warn { color: var(--warn); }
+        .att-note { font-size: .88rem; color: #4b5f52; margin-top: 10px; }
+        .att-note strong { color: var(--ink); }
     </style>
 </head>
 
@@ -96,51 +56,140 @@
     <div id="header-placeholder"></div>
     <!-- Header End -->
 
-    <div class="stat-page" style="margin-top: 64px;">
-        <div class="stat-toolbar">
-            <a href="/admin/"><i class="fas fa-arrow-left me-1"></i> Admin</a>
-            <span class="stat-toolbar-title"><i class="fas fa-chart-pie me-1"></i> Elevstatistik — Looker Studio</span>
-            <button type="button" class="stat-toolbar-logout"
-                onclick="sessionStorage.removeItem('alsalam_admin_auth');sessionStorage.removeItem('alsalam_admin_password');location.href='/admin/';">
-                <i class="fas fa-sign-out-alt me-1"></i> Logga ut
+    <div class="dash-page" style="margin-top: 64px;">
+        <div class="dash-toolbar">
+            <a class="back" href="/admin/"><i class="fas fa-arrow-left me-1"></i> Admin</a>
+            <span class="dash-toolbar-title"><i class="fas fa-chart-pie me-1"></i> Elevstatistik — skolan</span>
+            <span class="spacer"></span>
+            <button type="button" class="tool-btn" id="settings-btn" aria-pressed="false" aria-controls="settings-card">
+                <i class="fas fa-cog me-1"></i> Inställningar
             </button>
+            <button type="button" class="logout-btn" id="logout-btn" title="Logga ut" aria-label="Logga ut"><i class="fas fa-sign-out-alt"></i><span class="btn-label"> Logga ut</span></button>
         </div>
 
         <div class="admin-feedback" id="load-feedback"></div>
 
-        <!-- The report -->
-        <div class="admin-card" id="report-card" hidden>
-            <iframe class="report-frame" id="report-frame" title="Elevstatistik i Looker Studio" allowfullscreen
-                sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
-            <div class="actions">
-                <a class="btn-primary-admin" id="open-link" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> Öppna i Looker Studio</a>
-                <button type="button" class="btn-secondary-admin" id="edit-btn"><i class="fas fa-link"></i> Byt rapport</button>
-            </div>
-            <details class="help">
-                <summary>Ser du ingen rapport?</summary>
-                <ol>
-                    <li>Logga in på Google i den här webbläsaren med ett konto som rapporten är delad med. Rapporten visas bara för dem.</li>
-                    <li>Inbäddning måste vara påslagen i rapporten: öppna den i Looker Studio, <em>Arkiv → Bädda in rapport → Aktivera inbäddning</em>.</li>
-                    <li>Safari och strikt spårningsskydd kan stoppa Google-inloggningen i en inbäddad ruta. Använd då <em>Öppna i Looker Studio</em>.</li>
-                </ol>
-            </details>
-        </div>
-
-        <!-- Setting the link -->
+        <!-- Settings: which spreadsheet -->
         <div class="admin-card" id="settings-card" hidden>
-            <h5><i class="fas fa-link me-2"></i> Länk till rapporten</h5>
-            <p class="note">
-                Klistra in länken till Looker Studio-rapporten, till exempel
-                <code>https://lookerstudio.google.com/reporting/…/page/…</code>.
-                Länken sparas i admin-backend, inte i webbplatsens publika kod. Vem som får se rapporten bestäms fortfarande av
-                delningen i Looker Studio: dela den bara med styrelsens Google-konton.
+            <h5><i class="fas fa-table me-2"></i> Skolans Google Sheet</h5>
+            <div class="connected" id="connected-text"></div>
+            <p class="dash-note">
+                Klistra in länken till arket som skolregistreringen sparar i (fliken <em>Alsalam Skola Website</em>, samma ark som
+                skoladminens klasser, lärare och närvaro). Statistiken läser bara arket och skriver aldrig i det, och sidan får bara
+                siffror: inga namn, personnummer eller telefonnummer.
             </p>
             <div class="url-row">
-                <input type="url" id="url-input" placeholder="https://lookerstudio.google.com/reporting/…" autocomplete="off" dir="ltr">
-                <button type="button" class="btn-primary-admin" id="save-btn"><i class="fas fa-save"></i> Spara</button>
-                <button type="button" class="btn-secondary-admin" id="cancel-btn" hidden>Avbryt</button>
+                <input type="url" class="dash-input" id="sheet-input" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" dir="ltr" aria-label="Länk till skolans Google Sheet">
+                <button type="button" class="admin-submit-btn" id="sheet-save-btn"><i class="fas fa-link me-2"></i> Koppla</button>
             </div>
-            <div class="admin-feedback" id="save-feedback"></div>
+            <div class="admin-feedback" id="settings-feedback"></div>
+
+            <h5 class="mt-4"><i class="fas fa-id-card me-2"></i> Medlemslista (FIFS)</h5>
+            <div class="connected" id="members-text"></div>
+            <p class="dash-note">
+                Valfritt. Statistiken letar efter en flik med kolumnerna <em>FIFS</em> och <em>personnummer</em> i skolans ark och
+                jämför med föräldrarnas personnummer. Ligger medlemslistan i ett annat ark, klistra in länken till det här.
+            </p>
+            <div class="url-row">
+                <input type="url" class="dash-input" id="members-input" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" dir="ltr" aria-label="Länk till medlemslistans Google Sheet">
+                <button type="button" class="admin-submit-btn" id="members-save-btn"><i class="fas fa-link me-2"></i> Koppla</button>
+            </div>
+            <div class="admin-feedback" id="members-feedback"></div>
+        </div>
+
+        <div id="stats" hidden>
+            <div class="dash-filters">
+                <select class="dash-select" id="f-day" aria-label="Skoldag">
+                    <option value="all">Alla dagar</option>
+                    <option value="0">Lördag</option>
+                    <option value="1">Söndag</option>
+                </select>
+                <select class="dash-select" id="f-class" aria-label="Klass"></select>
+                <select class="dash-select" id="f-term" aria-label="Termin (närvaro)"></select>
+                <span class="spacer"></span>
+                <button type="button" class="admin-secondary-btn small-btn" id="refresh-btn" title="Läs arket på nytt">
+                    <i class="fas fa-sync-alt me-1"></i> Uppdatera
+                </button>
+            </div>
+            <div class="src-line" id="src-line"></div>
+
+            <div class="stats-body" id="stats-body">
+                <div class="kpi-row" id="kpis"></div>
+
+                <div class="admin-card">
+                    <h5 id="class-title">Elever per klass</h5>
+                    <p class="dash-note mb-1">I samma ordning som på skoladminens tavla. Klasser utan elever visas också.</p>
+                    <div class="bl" id="class-list"></div>
+                </div>
+
+                <div class="dash-grid-2">
+                    <div class="admin-card">
+                        <h5>Ålder</h5>
+                        <p class="dash-note mb-2" id="age-note">Ålder i dag, enligt personnumret.</p>
+                        <div class="chart-wrap" id="age-chart"></div>
+                        <button type="button" class="table-toggle" data-table="age-table">Visa som tabell</button>
+                        <div class="table-scroll" id="age-table" hidden></div>
+                    </div>
+                    <div class="admin-card">
+                        <h5>Pojkar och flickor</h5>
+                        <p class="dash-note mb-2">Enligt näst sista siffran i personnumret.</p>
+                        <div id="gender"></div>
+                        <h5 class="mt-4">Syskon</h5>
+                        <p class="dash-note mb-1">Familjer räknas på föräldrarnas personnummer.</p>
+                        <div class="bl" id="family-list"></div>
+                    </div>
+                </div>
+
+                <div class="dash-grid-2">
+                    <div class="admin-card">
+                        <h5>Månadsavgift</h5>
+                        <p class="dash-note mb-1">Hur eleverna betalar, enligt skoladminen.</p>
+                        <div class="bl" id="pay-list"></div>
+                    </div>
+                    <div class="admin-card">
+                        <h5>Böcker</h5>
+                        <p class="dash-note mb-1">Andel av eleverna.</p>
+                        <div class="bl" id="book-list"></div>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="card-head">
+                        <h5 id="att-title">Närvaro per lektionsdag</h5>
+                    </div>
+                    <div class="chart-wrap" id="att-chart"></div>
+                    <p class="chart-foot">Andel närvarande av de elever som lärarna markerat, alla valda klasser tillsammans.</p>
+                    <button type="button" class="table-toggle" data-table="att-table">Visa som tabell</button>
+                    <div class="table-scroll" id="att-table" hidden></div>
+                    <div class="att-note" id="att-low"></div>
+                    <h6 class="mt-4 fw-bold">Närvaro per klass</h6>
+                    <div class="bl" id="att-class-list"></div>
+                </div>
+
+                <div class="admin-card">
+                    <h5>Senaste registrering per månad</h5>
+                    <div class="chart-wrap" id="reg-chart"></div>
+                    <p class="chart-foot">
+                        Datumet i arket ändras när en förälder registrerar om barnet eller betalar via kortlänken, så stapeln visar
+                        senaste aktiviteten per elev, inte bara nya elever.
+                    </p>
+                    <button type="button" class="table-toggle" data-table="reg-table">Visa som tabell</button>
+                    <div class="table-scroll" id="reg-table" hidden></div>
+                </div>
+
+                <div class="dash-grid-2">
+                    <div class="admin-card">
+                        <h5>Var bor eleverna</h5>
+                        <p class="dash-note mb-1">Postort enligt registreringen.</p>
+                        <div class="bl" id="ort-list"></div>
+                    </div>
+                    <div class="admin-card">
+                        <h5>FIFS-medlemmar bland familjerna</h5>
+                        <p class="dash-note mb-1" id="fifs-note"></p>
+                        <div class="bl" id="fifs-list"></div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -158,6 +207,9 @@
 
     <!-- Template Javascript -->
     <script src="js/main.js"></script>
+
+    <!-- Shared charts -->
+    <script src="admin/dashkit.js"></script>
 
     <!-- Load Header and Footer -->
     <script>
@@ -179,72 +231,504 @@
     (function () {
         'use strict';
 
-        var GAS_URL = 'https://script.google.com/macros/s/AKfycbwjSkxeJNx8akQSNlnkEuOm-Rd8j2KbhFJsnfjb2AQ1USq3EhlHkAJ4ASXix-qdouom/exec';
-        var PASSWORD_KEY = 'alsalam_admin_password';
-        var current = '';
+        var K = window.DashKit;
+        var $ = K.$, h = K.h, clear = K.clear, feedback = K.feedback, api = K.api, num = K.num, pct = K.pct;
 
-        function $(id) { return document.getElementById(id); }
-        function feedback(id, msg, type) {
-            var el = $(id);
-            el.className = 'admin-feedback' + (msg ? ' ' + (type || 'info') : '');
-            el.textContent = msg || '';
+        // Chart colours (dataviz reference palette): one series = slot 1; the boy/girl pair = slots 1–2 (validated)
+        var C1 = '#257de0', C2 = '#f47230', UNKNOWN = '#c2c2c2';
+        var DAYS = ['Lördag', 'Söndag'];
+        var PAY = [['J', 'Autogiro'], ['S', 'Swish'], ['K', 'Kontant'], ['', 'Betalar inte']];
+        var LOW_ATTENDANCE = 0.75, MIN_LESSONS = 3;
+
+        // Student row: [day, class, gender, age, pay, books, bookPaid, reg, family, ort, attendance]
+        var S = { day: 0, klass: 1, g: 2, age: 3, pay: 4, books: 5, bookPaid: 6, reg: 7, fam: 8, ort: 9, att: 10 };
+
+        var state = { stats: null, day: 'all', klass: 'all', term: '' };
+
+        function students(n) { return num(n) + (n === 1 ? ' elev' : ' elever'); }
+        function families(n) { return num(n) + (n === 1 ? ' familj' : ' familjer'); }
+        function termLabel(t) { var p = t.split('-'); return (p[1] === 'HT' ? 'Hösttermin ' : 'Vårtermin ') + p[0]; }
+        function termShort(t) { var p = t.split('-'); return p[1] + ' ' + p[0]; }
+        function termOf(iso) { return iso.slice(0, 4) + (+iso.slice(5, 7) >= 8 ? '-HT' : '-VT'); }
+        function weekdayIdx(iso) { var d = new Date(iso + 'T12:00:00Z').getUTCDay(); return d === 6 ? 0 : d === 0 ? 1 : -1; }
+        function validColor(c) { return /^#[0-9a-f]{3,8}$/i.test(c) ? c : ''; }
+
+        // ═════════════════════════════════════════════════════════
+        // Selection
+        // ═════════════════════════════════════════════════════════
+        function classes() { return state.stats.classes || []; }
+
+        function selected() {
+            return (state.stats.students || []).filter(function (r) {
+                if (state.day !== 'all' && r[S.day] !== +state.day) return false;
+                if (state.klass !== 'all' && r[S.klass] !== +state.klass) return false;
+                return true;
+            });
         }
-        function api(action, params) {
-            var body = new URLSearchParams();
-            body.append('action', action);
-            body.append('password', sessionStorage.getItem(PASSWORD_KEY) || '');
-            Object.keys(params || {}).forEach(function (k) { body.append(k, params[k]); });
-            return fetch(GAS_URL, { method: 'POST', body: body }).then(function (r) { return r.json(); });
+
+        function classVisible(c) { return state.day === 'all' || c.day === DAYS[+state.day]; }
+
+        /** Lessons [date, classIdx, className, present, total] in the selected term, day and class. */
+        function selectedLessons() {
+            return (state.stats.lessons || []).filter(function (l) {
+                if (state.term !== 'all' && termOf(l[0]) !== state.term) return false;
+                if (state.day !== 'all' && weekdayIdx(l[0]) !== +state.day) return false;
+                if (state.klass !== 'all' && l[1] !== +state.klass) return false;
+                return true;
+            });
         }
 
-        // The backend stores https://lookerstudio.google.com/reporting/<id>[/page/<page>]
-        function embedUrl(url) { return url.replace('/reporting/', '/embed/reporting/'); }
+        function attOf(r) {
+            var p = 0, t = 0, ti = state.stats.terms.indexOf(state.term);
+            r[S.att].forEach(function (a) { if (state.term === 'all' || a[0] === ti) { p += a[1]; t += a[2]; } });
+            return [p, t];
+        }
 
-        function show(url) {
-            current = url || '';
-            var frame = $('report-frame');
-            if (current) {
-                if (frame.getAttribute('src') !== embedUrl(current)) frame.setAttribute('src', embedUrl(current));
-                $('open-link').href = current;
+        // ═════════════════════════════════════════════════════════
+        // Filters
+        // ═════════════════════════════════════════════════════════
+        function fillClassFilter() {
+            var sel = clear($('f-class'));
+            sel.appendChild(h('option', { value: 'all', text: 'Alla klasser' }));
+            classes().forEach(function (c, i) {
+                if (classVisible(c)) sel.appendChild(h('option', { value: String(i), text: c.name + (state.day === 'all' && c.day ? ' (' + c.day + ')' : '') }));
+            });
+            sel.appendChild(h('option', { value: '-1', text: 'Ingen klass' }));
+            if (state.klass !== 'all' && state.klass !== '-1' && !(classes()[+state.klass] && classVisible(classes()[+state.klass]))) state.klass = 'all';
+            sel.value = state.klass;
+        }
+
+        function fillTermFilter() {
+            var terms = (state.stats.terms || []).slice().sort().reverse();
+            var sel = clear($('f-term'));
+            terms.forEach(function (t) { sel.appendChild(h('option', { value: t, text: 'Närvaro: ' + termLabel(t) })); });
+            sel.appendChild(h('option', { value: 'all', text: 'Närvaro: alla terminer' }));
+            if (!state.term || (state.term !== 'all' && terms.indexOf(state.term) === -1)) state.term = terms[0] || 'all';
+            sel.value = state.term;
+            sel.hidden = !terms.length;
+        }
+
+        // ═════════════════════════════════════════════════════════
+        // Rendering
+        // ═════════════════════════════════════════════════════════
+        function renderAll() {
+            var rows = selected();
+            renderSource();
+            renderKpis(rows);
+            renderClasses(rows);
+            renderAge(rows);
+            renderGender(rows);
+            renderFamilies(rows);
+            renderPayments(rows);
+            renderBooks(rows);
+            renderAttendance(rows);
+            renderRegistrations(rows);
+            renderOrts(rows);
+            renderMembers(rows);
+        }
+
+        function renderSource() {
+            var st = state.stats, box = clear($('src-line'));
+            box.appendChild(document.createTextNode('Från '));
+            box.appendChild(h('a', { href: st.sheetUrl, target: '_blank', rel: 'noopener', text: st.sheetName || 'skolans ark' }));
+            var when = st.generated ? new Date(st.generated) : null;
+            if (when && !isNaN(when)) box.appendChild(document.createTextNode(', läst ' + when.toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }) + '.'));
+            if (st.missingColumns && st.missingColumns.length) {
+                box.appendChild(h('span', { class: 'warn', text: ' Saknade kolumner i arket: ' + st.missingColumns.join(', ') + '.' }));
             }
-            $('report-card').hidden = !current;
-            $('settings-card').hidden = !!current;
-            $('cancel-btn').hidden = !current;
-            $('url-input').value = current;
         }
 
-        $('edit-btn').addEventListener('click', function () {
-            $('settings-card').hidden = false;
-            $('url-input').focus();
-        });
-        $('cancel-btn').addEventListener('click', function () { show(current); feedback('save-feedback', ''); });
-        $('save-btn').addEventListener('click', function () {
-            var btn = $('save-btn');
+        function renderKpis(rows) {
+            var fams = {}, inClass = 0, paying = 0;
+            rows.forEach(function (r) {
+                fams[r[S.fam]] = true;
+                if (r[S.klass] >= 0) inClass++;
+                if (r[S.pay]) paying++;
+            });
+            var visibleClasses = state.klass === 'all' ? classes().filter(classVisible) : state.klass === '-1' ? [] : [classes()[+state.klass]];
+            var withKids = {};
+            rows.forEach(function (r) { if (r[S.klass] >= 0) withKids[r[S.klass]] = true; });
+            var nWith = Object.keys(withKids).length;
+            var noClass = rows.length - inClass;
+
+            var lessons = selectedLessons(), p = 0, t = 0, dates = {};
+            lessons.forEach(function (l) { p += l[3]; t += l[4]; dates[l[0] + '|' + l[2]] = true; });
+
+            var box = clear($('kpis'));
+            box.appendChild(K.kpi('Elever', num(rows.length), num(Object.keys(fams).length) + ' familjer'));
+            box.appendChild(K.kpi(state.klass === 'all' ? 'Klasser' : 'Klass', state.klass === '-1' ? '–' : num(visibleClasses.length),
+                nWith ? 'snitt ' + num(Math.round(inClass / nWith)) + ' elever per klass' + (noClass ? ', ' + num(noClass) + ' utan klass' : '') : (noClass ? students(noClass) + ' utan klass' : '')));
+            box.appendChild(K.kpi('Betalar avgift', rows.length ? pct(paying / rows.length * 100) : '–', students(rows.length - paying) + ' betalar inte'));
+            box.appendChild(K.kpi('Närvaro', t ? pct(p / t * 100) : '–',
+                t ? num(Object.keys(dates).length) + ' lektioner, ' + (state.term === 'all' ? 'alla terminer' : termShort(state.term)) : 'ingen närvaro registrerad'));
+        }
+
+        function renderClasses(rows) {
+            var count = {};
+            rows.forEach(function (r) { count[r[S.klass]] = (count[r[S.klass]] || 0) + 1; });
+            var items = [];
+            classes().forEach(function (c, i) {
+                if (state.klass !== 'all' && +state.klass !== i) return;
+                if (!classVisible(c)) return;
+                items.push({ name: c.name, value: count[i] || 0, swatch: validColor(c.color), c: c });
+            });
+            if (count[-1] && (state.klass === 'all' || state.klass === '-1')) items.push({ name: 'Ingen klass', value: count[-1], c: null });
+            K.barList($('class-list'), items, C1, {
+                limit: 40, empty: 'Inga klasser.',
+                sub: function (it) {
+                    if (!it.c) return 'elever som inte har placerats i en klass';
+                    return [it.c.day, it.c.teacher ? 'lärare: ' + it.c.teacher : 'ingen lärare'].filter(Boolean).join(' · ');
+                }
+            });
+        }
+
+        function renderAge(rows) {
+            var byAge = {}, unknown = 0, min = 99, max = 0;
+            rows.forEach(function (r) {
+                var a = r[S.age];
+                if (a < 0) { unknown++; return; }
+                byAge[a] = (byAge[a] || 0) + 1;
+                if (a < min) min = a;
+                if (a > max) max = a;
+            });
+            var labels = [], values = [];
+            for (var a = min; a <= max; a++) { labels.push(String(a)); values.push(byAge[a] || 0); }
+            var wrap = $('age-chart');
+            $('age-note').textContent = 'Ålder i dag, enligt personnumret.' + (unknown ? ' ' + students(unknown) + ' saknar giltigt personnummer.' : '');
+            if (!labels.length) { clear(wrap).appendChild(h('div', { class: 'bl-empty', text: 'Ingen ålder att visa.' })); clear($('age-table')); return; }
+            K.columnChart(wrap, {
+                labels: labels, height: 220, ariaLabel: 'Elever per ålder',
+                series: [{ name: 'Elever', color: C1, values: values }],
+                title: function (i) { return labels[i] + ' år'; },
+                extra: function (i) { return rows.length ? [{ label: 'av eleverna', value: pct(values[i] / rows.length * 100) }] : []; }
+            });
+            K.table($('age-table'), ['Ålder', 'Elever'], labels.map(function (l, i) { return [l + ' år', num(values[i])]; }));
+        }
+
+        function renderGender(rows) {
+            var b = 0, g = 0, u = 0;
+            rows.forEach(function (r) { if (r[S.g] === 'P') b++; else if (r[S.g] === 'F') g++; else u++; });
+            var parts = [{ name: 'pojkar', value: b, color: C1 }, { name: 'flickor', value: g, color: C2 }];
+            if (u) parts.push({ name: 'okänt', value: u, color: UNKNOWN });
+            K.splitBar($('gender'), parts, { empty: 'Inga elever.' });
+        }
+
+        function renderFamilies(rows) {
+            var kids = {};
+            rows.forEach(function (r) { kids[r[S.fam]] = (kids[r[S.fam]] || 0) + 1; });
+            var buckets = [0, 0, 0, 0];
+            Object.keys(kids).forEach(function (f) { buckets[Math.min(kids[f], 4) - 1]++; });
+            var fams = Object.keys(kids).length;
+            K.barList($('family-list'), [
+                { name: '1 barn', value: buckets[0] }, { name: '2 barn', value: buckets[1] },
+                { name: '3 barn', value: buckets[2] }, { name: '4 barn eller fler', value: buckets[3] }
+            ], C1, {
+                limit: 4, scale: fams || 1, fmt: function (v) { return num(v) + (v === 1 ? ' familj' : ' familjer'); },
+                sub: function (it) { return fams ? pct(it.value / fams * 100) + ' av familjerna' : ''; }, empty: 'Inga familjer.'
+            });
+        }
+
+        function renderPayments(rows) {
+            var n = {};
+            rows.forEach(function (r) { n[r[S.pay]] = (n[r[S.pay]] || 0) + 1; });
+            K.barList($('pay-list'), PAY.map(function (p) { return { name: p[1], value: n[p[0]] || 0 }; }), C1, {
+                limit: 4, scale: rows.length || 1, fmt: students, empty: 'Inga elever.',
+                sub: function (it) { return rows.length ? pct(it.value / rows.length * 100) + ' av eleverna' : ''; }
+            });
+        }
+
+        function renderBooks(rows) {
+            var got = 0, paid = 0, gotUnpaid = 0;
+            rows.forEach(function (r) {
+                if (r[S.books]) got++;
+                if (r[S.bookPaid]) paid++;
+                if (r[S.books] && !r[S.bookPaid]) gotUnpaid++;
+            });
+            K.barList($('book-list'), [
+                { name: 'Har fått böckerna', value: got },
+                { name: 'Har betalat böckerna', value: paid },
+                { name: 'Fått men inte betalat', value: gotUnpaid },
+                { name: 'Inte fått böckerna än', value: rows.length - got }
+            ], C1, {
+                limit: 4, scale: rows.length || 1, fmt: students, empty: 'Inga elever.',
+                sub: function (it) { return rows.length ? pct(it.value / rows.length * 100) + ' av eleverna' : ''; }
+            });
+        }
+
+        function renderAttendance(rows) {
+            var lessons = selectedLessons();
+            $('att-title').textContent = 'Närvaro per lektionsdag' + (state.term !== 'all' && state.term ? ' — ' + termLabel(state.term) : '');
+
+            // Per date, all selected classes together
+            var byDate = {};
+            lessons.forEach(function (l) {
+                var d = byDate[l[0]] || (byDate[l[0]] = [0, 0, {}]);
+                d[0] += l[3]; d[1] += l[4]; d[2][l[2]] = true;
+            });
+            var dates = Object.keys(byDate).sort();
+            var wrap = $('att-chart');
+            if (!dates.length) {
+                clear(wrap).appendChild(h('div', { class: 'bl-empty', text: 'Ingen närvaro registrerad för urvalet.' }));
+                clear($('att-table'));
+            } else {
+                var values = dates.map(function (d) { return byDate[d][1] ? byDate[d][0] / byDate[d][1] * 100 : 0; });
+                K.columnChart(wrap, {
+                    labels: dates.map(function (d) { return (+d.slice(8, 10)) + '/' + (+d.slice(5, 7)); }),
+                    height: 230, max: 100, fmt: pct, tick: function (v) { return num(v) + ' %'; }, ariaLabel: $('att-title').textContent,
+                    series: [{ name: 'Närvaro', color: C1, values: values }],
+                    title: function (i) { return K.dateLabel(dates[i]); },
+                    extra: function (i) {
+                        var d = byDate[dates[i]];
+                        return [{ label: 'närvarande av ' + num(d[1]), value: num(d[0]) }, { label: 'klasser', value: num(Object.keys(d[2]).length) }];
+                    }
+                });
+                K.table($('att-table'), ['Datum', 'Närvarande', 'Markerade', 'Närvaro'], dates.map(function (d) {
+                    return [K.dateLabel(d), num(byDate[d][0]), num(byDate[d][1]), pct(byDate[d][0] / byDate[d][1] * 100)];
+                }));
+            }
+
+            // Students with low attendance (enough lessons to judge)
+            var low = 0, judged = 0;
+            rows.forEach(function (r) {
+                var a = attOf(r);
+                if (a[1] >= MIN_LESSONS) { judged++; if (a[0] / a[1] < LOW_ATTENDANCE) low++; }
+            });
+            var note = clear($('att-low'));
+            if (judged) {
+                note.appendChild(h('strong', { text: students(low) }));
+                note.appendChild(document.createTextNode(' av ' + num(judged) + ' har varit närvarande mindre än ' + pct(LOW_ATTENDANCE * 100) +
+                    ' av sina lektioner (räknat på elever med minst ' + MIN_LESSONS + ' markerade lektioner).'));
+            }
+
+            // Per class (by index: the same name can exist on both days)
+            var byClass = {};
+            lessons.forEach(function (l) {
+                var key = l[1] >= 0 ? 'i' + l[1] : 'n' + l[2];
+                var c = byClass[key] || (byClass[key] = { p: 0, t: 0, dates: {}, last: '', idx: l[1], name: l[2] });
+                c.p += l[3]; c.t += l[4]; c.dates[l[0]] = true;
+                if (l[0] > c.last) c.last = l[0];
+            });
+            var items = Object.keys(byClass).map(function (key) {
+                var c = byClass[key];
+                var meta = c.idx >= 0 ? classes()[c.idx] : null;
+                return { name: c.name + (c.idx < 0 ? ' (finns inte längre)' : ''), value: c.t ? c.p / c.t * 100 : 0, c: c, meta: meta, swatch: meta ? validColor(meta.color) : '', sort: meta ? meta.sort : 9999 };
+            }).sort(function (a, b) { return (a.sort - b.sort) || a.name.localeCompare(b.name, 'sv'); });
+            K.barList($('att-class-list'), items, C1, {
+                limit: 40, scale: 100, fmt: pct, empty: 'Ingen närvaro registrerad för urvalet.',
+                sub: function (it) {
+                    var n = Object.keys(it.c.dates).length;
+                    return (it.meta && it.meta.day ? it.meta.day + ' · ' : '') + num(n) + (n === 1 ? ' lektion' : ' lektioner') + ' · senast ' + K.dateLabel(it.c.last);
+                }
+            });
+        }
+
+        function renderRegistrations(rows) {
+            var byMonth = {}, first = '';
+            rows.forEach(function (r) {
+                var ym = r[S.reg];
+                if (!ym) return;
+                byMonth[ym] = (byMonth[ym] || 0) + 1;
+                if (!first || ym < first) first = ym;
+            });
+            var wrap = $('reg-chart');
+            if (!first) { clear(wrap).appendChild(h('div', { class: 'bl-empty', text: 'Inga registreringsdatum.' })); clear($('reg-table')); return; }
+            var today = state.stats.today.slice(0, 7);
+            var months = [];
+            for (var y = +first.slice(0, 4), m = +first.slice(5, 7); y * 100 + m <= +today.replace('-', ''); m++) {
+                if (m > 12) { m = 1; y++; }
+                months.push(y + '-' + K.pad2(m));
+            }
+            var earlier = 0;
+            if (months.length > 24) {
+                months.slice(0, months.length - 24).forEach(function (ym) { earlier += byMonth[ym] || 0; });
+                months = months.slice(-24);
+            }
+            K.columnChart(wrap, {
+                labels: months.map(K.ymShort), height: 220, ariaLabel: 'Senaste registrering per månad',
+                series: [{ name: 'Elever', color: C1, values: months.map(function (ym) { return byMonth[ym] || 0; }) }],
+                title: function (i) { return K.capital(K.ymLabel(months[i])); }
+            });
+            var rowsT = months.map(function (ym) { return [K.capital(K.ymLabel(ym)), num(byMonth[ym] || 0)]; });
+            if (earlier) rowsT.unshift(['Tidigare', num(earlier)]);
+            K.table($('reg-table'), ['Månad', 'Elever'], rowsT);
+        }
+
+        function renderOrts(rows) {
+            var n = {}, unknown = 0;
+            rows.forEach(function (r) { if (r[S.ort] >= 0) n[r[S.ort]] = (n[r[S.ort]] || 0) + 1; else unknown++; });
+            var items = Object.keys(n).map(function (i) { return { name: state.stats.orts[+i], value: n[i] }; })
+                .sort(function (a, b) { return b.value - a.value; });
+            if (unknown) items.push({ name: 'Ingen postort', value: unknown });
+            K.barList($('ort-list'), items, C1, {
+                limit: 10, scale: rows.length || 1, fmt: students, empty: 'Inga elever.',
+                sub: function (it) { return rows.length ? pct(it.value / rows.length * 100) + ' av eleverna' : ''; }
+            });
+        }
+
+        function renderMembers(rows) {
+            var m = state.stats.members, box = $('fifs-list'), note = clear($('fifs-note'));
+            if (!m || m.error || !m.fam) {
+                clear(box).appendChild(h('div', { class: 'bl-empty', text: m && m.error ? m.error : 'Ingen medlemslista med kolumnerna FIFS och personnummer hittades i skolans ark.' }));
+                var btn = h('button', { type: 'button', class: 'link-btn', text: 'Lägg till medlemslistan i Inställningar' });
+                btn.addEventListener('click', function () { showSettings(true); $('members-input').focus(); });
+                box.appendChild(btn);
+                return;
+            }
+            var seen = {}, n = [0, 0, 0];
+            rows.forEach(function (r) {
+                var f = r[S.fam];
+                if (seen[f]) return;
+                seen[f] = true;
+                n[m.fam[f] || 0]++;
+            });
+            var fams = n[0] + n[1] + n[2];
+            note.appendChild(document.createTextNode('Enligt kolumnen FIFS i '));
+            note.appendChild(h('a', { href: m.sheetUrl, target: '_blank', rel: 'noopener', text: m.tab }));
+            note.appendChild(document.createTextNode(m.separate ? ' (' + m.sheetName + ').' : '.'));
+            note.appendChild(document.createTextNode(' En familj räknas när någon av föräldrarna finns i listan med samma personnummer.'));
+            K.barList(box, [
+                { name: 'Minst en förälder är FIFS-medlem', value: n[2] },
+                { name: 'I medlemslistan, men inte FIFS', value: n[1] },
+                { name: 'Ingen förälder i medlemslistan', value: n[0] }
+            ], C1, {
+                limit: 3, scale: fams || 1, fmt: families, empty: 'Inga familjer.',
+                sub: function (it) { return fams ? pct(it.value / fams * 100) + ' av familjerna' : ''; }
+            });
+        }
+
+        // ═════════════════════════════════════════════════════════
+        // Settings + loading
+        // ═════════════════════════════════════════════════════════
+        function showSettings(open) {
+            $('settings-card').hidden = !open;
+            $('settings-btn').setAttribute('aria-pressed', open ? 'true' : 'false');
+            if (open) $('sheet-input').focus();
+        }
+
+        function renderConnected(cfg) {
+            var box = clear($('connected-text'));
+            if (cfg && cfg.connected) {
+                box.appendChild(document.createTextNode('Kopplat till '));
+                box.appendChild(h('a', { href: cfg.sheetUrl, target: '_blank', rel: 'noopener', text: cfg.sheetName }));
+                box.appendChild(document.createTextNode('. Klistra in en annan länk nedan för att byta.'));
+            } else {
+                box.appendChild(document.createTextNode('Inget ark är kopplat än.'));
+            }
+        }
+
+        function renderMemberSource(m) {
+            var box = clear($('members-text'));
+            if (m && !m.error) {
+                box.appendChild(document.createTextNode('Läser fliken '));
+                box.appendChild(h('a', { href: m.sheetUrl, target: '_blank', rel: 'noopener', text: m.tab }));
+                box.appendChild(document.createTextNode(m.separate ? ' i arket ' + m.sheetName + '. ' : ' i skolans ark.'));
+            } else {
+                box.appendChild(document.createTextNode(m && m.error ? m.error + ' ' : 'Ingen medlemslista hittad än.'));
+            }
+            if (m && m.separate) {
+                var undo = h('button', { type: 'button', class: 'link-btn', text: 'Leta i skolans ark i stället' });
+                undo.addEventListener('click', function () { saveMembers(''); });
+                box.appendChild(undo);
+            }
+        }
+
+        function saveMembers(value) {
+            var btn = $('members-save-btn');
             btn.disabled = true;
-            feedback('save-feedback', 'Sparar…', 'info');
-            api('save-config', { lookerUrl: $('url-input').value.trim() }).then(function (res) {
+            feedback('members-feedback', value ? 'Kontrollerar arket…' : 'Sparar…', 'info');
+            api('school-config', { members: value }).then(function (res) {
                 btn.disabled = false;
-                if (!res.success) { feedback('save-feedback', res.error || 'Kunde inte spara.', 'error'); return; }
-                feedback('save-feedback', '');
-                show(res.lookerUrl);
+                if (!res.success) { feedback('members-feedback', res.error || 'Kunde inte spara.', 'error'); return; }
+                $('members-input').value = '';
+                renderMemberSource(res.members);
+                feedback('members-feedback', value ? 'Kopplat. Statistiken läses in…' : 'Sparat. Statistiken läses in…', 'success');
+                if (!res.connected) { feedback('members-feedback', ''); return; }
+                return loadStats(true).then(function () { feedback('members-feedback', ''); });
             }).catch(function () {
                 btn.disabled = false;
-                feedback('save-feedback', 'Anslutningsfel. Försök igen.', 'error');
+                feedback('members-feedback', 'Anslutningsfel. Försök igen.', 'error');
             });
-        });
-
-        if (!sessionStorage.getItem(PASSWORD_KEY)) {
-            feedback('load-feedback', 'Logga in på nytt i /admin/.', 'error');
-            return;
         }
-        feedback('load-feedback', 'Laddar…', 'info');
-        api('get-config').then(function (res) {
-            if (!res.success) { feedback('load-feedback', res.error || 'Kunde inte läsa inställningarna.', 'error'); return; }
-            feedback('load-feedback', '');
-            show(res.lookerUrl);
-        }).catch(function () {
-            feedback('load-feedback', 'Anslutningsfel. Ladda om sidan.', 'error');
-        });
+
+        function saveSheet() {
+            var btn = $('sheet-save-btn');
+            btn.disabled = true;
+            feedback('settings-feedback', 'Kontrollerar arket…', 'info');
+            api('school-config', { sheet: $('sheet-input').value.trim() }).then(function (res) {
+                btn.disabled = false;
+                if (!res.success) { feedback('settings-feedback', res.error || 'Kunde inte spara.', 'error'); return; }
+                feedback('settings-feedback', 'Kopplat. Statistiken läses in…', 'success');
+                $('sheet-input').value = '';
+                renderConnected(res);
+                return loadStats(true).then(function () { if (state.stats) showSettings(false); feedback('settings-feedback', ''); });
+            }).catch(function () {
+                btn.disabled = false;
+                feedback('settings-feedback', 'Anslutningsfel. Försök igen.', 'error');
+            });
+        }
+
+        function loadStats(refresh) {
+            var body = $('stats-body');
+            body.classList.add('is-loading');
+            $('refresh-btn').disabled = true;
+            return api('school-stats', refresh ? { refresh: '1' } : {}).then(function (res) {
+                if (!res.success) throw new Error(res.error || 'Statistiken kunde inte läsas.');
+                feedback('load-feedback', '');
+                if (!res.connected) {
+                    state.stats = null;
+                    $('stats').hidden = true;
+                    renderConnected(null);
+                    renderMemberSource(null);
+                    showSettings(true);
+                    return;
+                }
+                state.stats = res;
+                renderConnected({ connected: true, sheetName: res.sheetName, sheetUrl: res.sheetUrl });
+                renderMemberSource(res.members);
+                $('stats').hidden = false;
+                fillClassFilter();
+                fillTermFilter();
+                renderAll();
+            }).catch(function (err) {
+                feedback('load-feedback', (err && err.message) || 'Anslutningsfel. Ladda om sidan.', 'error');
+            }).then(function () {
+                body.classList.remove('is-loading');
+                $('refresh-btn').disabled = false;
+            });
+        }
+
+        function init() {
+            $('logout-btn').addEventListener('click', K.logout);
+            $('settings-btn').addEventListener('click', function () { showSettings($('settings-card').hidden); });
+            $('sheet-save-btn').addEventListener('click', saveSheet);
+            $('sheet-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') saveSheet(); });
+            $('members-save-btn').addEventListener('click', function () {
+                var v = $('members-input').value.trim();
+                if (!v) { feedback('members-feedback', 'Klistra in länken till medlemslistan först.', 'error'); return; }
+                saveMembers(v);
+            });
+            $('members-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('members-save-btn').click(); });
+            $('refresh-btn').addEventListener('click', function () { loadStats(true); });
+            $('f-day').addEventListener('change', function (e) { state.day = e.target.value; fillClassFilter(); renderAll(); });
+            $('f-class').addEventListener('change', function (e) { state.klass = e.target.value; renderAll(); });
+            $('f-term').addEventListener('change', function (e) { state.term = e.target.value; renderAll(); });
+            K.wireTableToggles();
+
+            var resizeTimer;
+            window.addEventListener('resize', function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function () { if (state.stats) renderAll(); }, 150);
+            });
+
+            if (!K.hasPassword()) {
+                feedback('load-feedback', 'Logga in på nytt i /admin/.', 'error');
+                return;
+            }
+            feedback('load-feedback', 'Laddar…', 'info');
+            loadStats(false);
+        }
+
+        init();
     })();
     </script>
 </body>

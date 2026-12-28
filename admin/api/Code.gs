@@ -5,8 +5,8 @@
  * folder, and emailing donor donation certificates as PDF attachments
  * (action=send-certificate; the PDF is made in admin/certificate.html).
  *
- * Bank statements and admin settings (Looker link) live in bank.gs, in the
- * same Apps Script project.
+ * Bank statements (and the Swish donor list) live in bank.gs, and the school
+ * statistics in school.gs, in the same Apps Script project.
  *
  * Folder structure created automatically:
  *   receipts / YYYY / category /
@@ -46,8 +46,8 @@ function doPost(e) {
     if (action.indexOf('bank-') === 0) {
       return handleBank(e, action);       // bank.gs
     }
-    if (action === 'get-config' || action === 'save-config') {
-      return handleConfig(e, action);     // bank.gs
+    if (action.indexOf('school-') === 0) {
+      return handleSchool(e, action);     // school.gs
     }
 
     return jsonResponse({ success: false, error: 'Unknown action: ' + action });
@@ -59,7 +59,7 @@ function doPost(e) {
 function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({
     status: 'ok',
-    usage: 'POST with action=upload-receipt, send-certificate, bank-* or get-config/save-config'
+    usage: 'POST with action=upload-receipt, send-certificate, bank-* or school-*'
   })).setMimeType(ContentService.MimeType.JSON);
 }
 

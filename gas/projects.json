@@ -9,7 +9,8 @@
       "dir": "admin/api",
       "files": [
         "Code.gs",
-        "bank.gs"
+        "bank.gs",
+        "school.gs"
       ]
     },
     {
