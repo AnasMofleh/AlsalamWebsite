@@ -476,7 +476,7 @@
         /* ── Tool navigation tiles ──────────────── */
         .admin-tool-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 14px;
             margin-bottom: 24px;
         }
@@ -526,7 +526,7 @@
 
         @media (max-width: 576px) {
             .admin-tool-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: 1fr 1fr;
             }
         }
 
@@ -729,7 +729,7 @@
                 <i class="fas fa-lock"></i>
             </div>
             <h2>Admin — Verktyg</h2>
-            <p>Ange lösenord för att hantera kvitton, milstolpar och certifikat</p>
+            <p>Ange lösenord för att hantera kvitton, milstolpar, certifikat, bank och statistik</p>
 
             <div class="input-group">
                 <input type="password" id="admin-password" placeholder="Lösenord" autocomplete="off">
@@ -772,6 +772,14 @@
             <a class="admin-tool-card" href="/admin/certificate.html">
                 <div class="cat-icon" style="background:#e8f5e9;color:#2e7d32;"><i class="fas fa-award"></i></div>
                 <div class="cat-label">Certifikat</div>
+            </a>
+            <a class="admin-tool-card" href="/admin/bank.html">
+                <div class="cat-icon" style="background:#e3effc;color:#1b5aa6;"><i class="fas fa-university"></i></div>
+                <div class="cat-label">Bank</div>
+            </a>
+            <a class="admin-tool-card" href="/admin/elevstatistik.html">
+                <div class="cat-icon" style="background:#f3e5f5;color:#7b1fa2;"><i class="fas fa-chart-pie"></i></div>
+                <div class="cat-label">Elevstatistik</div>
             </a>
         </div>
 

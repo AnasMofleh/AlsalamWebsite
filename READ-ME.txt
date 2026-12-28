@@ -14,10 +14,12 @@ Main features
 - Live donation statistics page (/stats/) for the mosque TV screen, with settings for dark mode, Swish QR, slides, font size, and showing/hiding sponsors
 - School registration, school admin (classes, teachers) and teacher attendance (/school-admin/)
 - Company sponsorship, marriage application, school visits, sponsors, and membership check pages
-- Admin portal (/admin/, password protected) with three tools:
+- Admin portal (/admin/, password protected) with five tools:
   - Kvitto: upload receipts to Google Drive (receipts/YYYY/category/)
   - Milstolpe: social media milestone card generator (moved from the public /milestone/ URL, which now redirects to /admin/)
   - Certifikat: donor certificates in Swedish, English, Arabic, Somali and Albanian, sent to the donor by email as a PDF (3 000 kr = 1 m²) and archived in Drive (certificates/YYYY/)
+  - Bank: upload Swedbank statement exports (Excel or CSV, several files and accounts at once) and see monthly and yearly statistics: income and expenses, categories, biggest senders and recipients, balance over time. Overlapping periods are fine: the file uploaded last replaces the days it covers. Transactions are stored in a Google Sheet (bank/ in the admin Drive folder), original files in bank/kontoutdrag/YYYY/. Category rules are edited on the page.
+  - Elevstatistik: shows the Looker Studio report on the school registrations inside the admin. The report link is saved from the page into the admin backend (script property LOOKER_REPORT_URL), not in this public repo; who can see the report is set by its sharing in Looker Studio.
 - Swedish, English, and Arabic translations
 - Search and AI discoverability: sitemap.xml, robots.txt, llms.txt, Open Graph tags
 
@@ -27,7 +29,7 @@ Project structure
 - header.html is the shared site header
 - contact-us.html is the shared footer and contact section
 - waqf/, donations/, donation_redirect/, stats/, company/, school/, school-admin/, marriage/, sponsors/, skolbesok/, membership-check/ contain the route-based pages
-- admin/ contains the admin portal (index.html, milestone.html, certificate.html)
+- admin/ contains the admin portal (index.html, milestone.html, certificate.html, bank.html with bank-parse.js, elevstatistik.html)
 - ramadan2027/ redirects to /waqf/ (short link for printed material)
 - js/config.js is the single source of truth for the campaign: goal, Bankgiro and Swish numbers, Stripe rails, stats endpoints, Ramadan dates
 - js/countdown.js is the Ramadan countdown used on /waqf/
@@ -39,6 +41,7 @@ Backends (Google Apps Script)
 Server code lives next to the pages in api/ folders. Each one is a separate Apps Script web app, listed in gas/projects.json. The repository is the source of truth: when a change to a backend file is merged to main, the GitHub Action .github/workflows/deploy-gas.yml pushes it and publishes a new version on the existing deployment, so the /exec URL stays the same. Setup and day-to-day use: gas/README.md. Do not edit code in the online Apps Script editor; the next deploy overwrites it.
 
 - admin/api/Code.gs — admin login, receipt upload, donor certificates (email + Drive). Needs the ADMIN_PASSWORD script property. Uses MailApp and UrlFetchApp: the first time, run any function in the editor once to approve the permissions. Email is sent from the script owner's Google account (about 100 recipients per day on a normal account).
+- admin/api/bank.gs — same Apps Script project: bank statement import and statistics, and the Looker link setting. Uses Google Sheets: after the first deploy with this file, open the project in the editor, run setupBank once and approve the permission (until then the admin backend answers with an authorization error). Script properties BANK_SHEET_ID, BANK_STATS_FILE_ID and BANK_DATA_VERSION are set automatically.
 - stats/api/Code.gs and stats/api/get.gs — Swish donation ingestion and the live totals shown on /stats/ and the homepage. Only Swish and card payments are counted; Bankgiro gifts are not added to the live total.
 - school-admin/api/Code.gs — school admin and teacher attendance
 - school/api/main.gs — school registration

@@ -8,7 +8,8 @@
       "deploymentId": "AKfycbwjSkxeJNx8akQSNlnkEuOm-Rd8j2KbhFJsnfjb2AQ1USq3EhlHkAJ4ASXix-qdouom",
       "dir": "admin/api",
       "files": [
-        "Code.gs"
+        "Code.gs",
+        "bank.gs"
       ]
     },
     {
