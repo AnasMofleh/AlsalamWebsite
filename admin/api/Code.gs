@@ -5,9 +5,13 @@
  * folder, and emailing donor donation certificates as PDF attachments
  * (action=send-certificate; the PDF is made in admin/certificate.html).
  *
+ * Bank statements and admin settings (Looker link) live in bank.gs, in the
+ * same Apps Script project.
+ *
  * Folder structure created automatically:
  *   receipts / YYYY / category /
  *   certificates / YYYY /
+ *   bank / (sheet + statistics cache) and bank / kontoutdrag / YYYY /
  *
  *   Categories: moskeer, transport, mat, annat
  *
@@ -39,6 +43,12 @@ function doPost(e) {
     if (action === 'send-certificate') {
       return handleSendCertificate(e);
     }
+    if (action.indexOf('bank-') === 0) {
+      return handleBank(e, action);       // bank.gs
+    }
+    if (action === 'get-config' || action === 'save-config') {
+      return handleConfig(e, action);     // bank.gs
+    }
 
     return jsonResponse({ success: false, error: 'Unknown action: ' + action });
   } catch (err) {
@@ -49,7 +59,7 @@ function doPost(e) {
 function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({
     status: 'ok',
-    usage: 'POST with action=upload-receipt or action=send-certificate'
+    usage: 'POST with action=upload-receipt, send-certificate, bank-* or get-config/save-config'
   })).setMimeType(ContentService.MimeType.JSON);
 }
 
