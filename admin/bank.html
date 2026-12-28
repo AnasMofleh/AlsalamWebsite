@@ -34,47 +34,10 @@
     <!-- Template Stylesheet -->
     <link href="css/style.css" rel="stylesheet">
 
+    <!-- Shared dashboard look -->
+    <link href="admin/dashkit.css" rel="stylesheet">
+
     <style>
-        :root {
-            --admin-primary: #15546F;
-            --admin-bg: #f5f7fa;
-            /* chart roles (validated: income/expense pair, and the three account colours all-pairs) */
-            --series-in: #257de0;
-            --series-out: #f47230;
-            --ink: #191919;
-            --ink-2: #666666;
-            --grid: #e7e7e7;
-            --axis: #c2c2c2;
-            --good: #006c10;
-            --bad: #c62828;
-        }
-
-        [hidden] { display: none !important; }
-        body { background: var(--admin-bg); }
-
-        .bank-page { max-width: 1120px; margin: 0 auto; padding: 24px 16px 80px; }
-
-        .bank-toolbar {
-            background: #fff; border-radius: 16px; padding: 14px 20px;
-            display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.04); margin-bottom: 20px;
-        }
-        .bank-toolbar a { color: var(--admin-primary); text-decoration: none; font-weight: 700; }
-        .bank-toolbar-title { font-weight: 800; color: #22332a; }
-        .bank-toolbar-logout {
-            margin-inline-start: auto; background: var(--admin-primary); color: #fff;
-            border: none; border-radius: 10px; padding: 8px 16px; font-weight: 700; cursor: pointer;
-        }
-
-        .admin-card {
-            background: #fff; border-radius: 20px; padding: 24px;
-            box-shadow: 0 2px 16px rgba(0,0,0,0.05); margin-bottom: 24px;
-        }
-        .admin-card h5 { font-weight: 700; color: #22332a; margin-bottom: 6px; }
-        .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-        .bank-note { color: #4b5f52; font-size: .92rem; margin-bottom: 14px; }
-        .muted { color: var(--ink-2); }
-
         /* ── Upload ─────────────────────────────── */
         .bank-drop {
             display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -95,7 +58,7 @@
         .queue-facts { font-size: .88rem; color: #4b5f52; grid-column: 1 / -1; }
         .queue-facts span + span::before { content: '·'; margin: 0 6px; color: #b0bcc4; }
         .queue-msg { font-size: .85rem; grid-column: 1 / -1; }
-        .queue-msg.warn { color: #8a5a00; }
+        .queue-msg.warn { color: var(--warn); }
         .queue-msg.err { color: var(--bad); }
         .queue-msg.ok { color: var(--good); }
         .queue-right { display: flex; align-items: center; gap: 8px; }
@@ -113,102 +76,6 @@
         }
         .new-account label { font-weight: 600; margin: 0; flex: 1 1 260px; }
 
-        .bank-input, .bank-select {
-            height: 42px; border: 2px solid #dee2e6; border-radius: 12px; padding: 0 12px;
-            font-family: inherit; font-size: .95rem; background: #fff; color: var(--ink);
-        }
-        .bank-input:focus, .bank-select:focus { outline: none; border-color: var(--admin-primary); box-shadow: 0 0 0 4px rgba(21,84,111,0.08); }
-        .bank-select { font-weight: 600; padding-inline-end: 28px; }
-
-        .bank-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
-        .admin-submit-btn {
-            background: var(--admin-primary); color: #fff; border: none;
-            border-radius: 14px; padding: 12px 24px; font-size: 1rem; font-weight: 700; cursor: pointer;
-        }
-        .admin-secondary-btn {
-            background: #fff; color: var(--admin-primary); border: 2px solid var(--admin-primary);
-            border-radius: 14px; padding: 10px 20px; font-size: .95rem; font-weight: 700; cursor: pointer;
-        }
-        .admin-submit-btn:disabled, .admin-secondary-btn:disabled { opacity: .5; cursor: not-allowed; }
-        .small-btn { padding: 6px 12px; font-size: .85rem; border-radius: 10px; }
-
-        .admin-feedback { margin-top: 14px; padding: 12px 16px; border-radius: 14px; font-weight: 600; display: none; }
-        .admin-feedback.success { display: block; background: #e8f5e9; color: #1e6b28; border: 1px solid #cfe8d1; }
-        .admin-feedback.error { display: block; background: #fdecea; color: #a33; border: 1px solid #f3c6c6; }
-        .admin-feedback.info { display: block; background: #e8f0f4; color: var(--admin-primary); border: 1px solid #cfdfe7; }
-
-        /* ── Filters + KPIs ─────────────────────── */
-        .bank-filters {
-            display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
-            background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.04); position: sticky; top: 72px; z-index: 20;
-        }
-        .bank-filters .spacer { flex: 1; }
-        .coverage { font-size: .85rem; color: #4b5f52; margin: 0 4px 16px; }
-        .coverage strong { color: #22332a; }
-        .coverage .gap { color: #8a5a00; }
-
-        .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
-        @media (max-width: 860px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
-        .kpi { background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
-        @media (max-width: 480px) {
-            .kpi { padding: 12px; min-width: 0; }
-            .kpi-value { font-size: 1.15rem; }
-        }
-        .kpi-label { font-size: .85rem; color: var(--ink-2); font-weight: 600; display: flex; align-items: center; gap: 6px; }
-        .kpi-value { font-size: 1.55rem; font-weight: 700; color: var(--ink); margin-top: 2px; white-space: nowrap; }
-        .kpi-sub { font-size: .8rem; color: var(--ink-2); margin-top: 2px; }
-        .kpi-sub.good { color: var(--good); }
-        .kpi-sub.bad { color: var(--bad); }
-        .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
-        .note-incomplete { font-size: .85rem; color: #8a5a00; margin: -12px 4px 20px; }
-
-        .stats-body { transition: opacity .2s; }
-        .stats-body.is-loading { opacity: .45; pointer-events: none; }
-
-        /* ── Charts ─────────────────────────────── */
-        .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--ink-2); }
-        .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-        .legend-line { display: inline-block; width: 16px; height: 2px; border-radius: 1px; }
-        .chart-wrap { position: relative; width: 100%; }
-        .chart-wrap svg { display: block; overflow: visible; }
-        .chart-wrap .tick { font-size: 11px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
-        .chart-wrap .end-label { font-size: 12px; fill: var(--ink); font-weight: 600; }
-        .chart-wrap .hit { cursor: pointer; outline: none; }
-        .chart-wrap .hit:hover, .chart-wrap .hit:focus { fill: rgba(21,84,111,0.06); }
-        .chart-wrap .overlay { outline: none; cursor: crosshair; }
-        .chart-foot { font-size: .8rem; color: var(--ink-2); margin: 6px 0 0; }
-        .viz-tooltip {
-            position: absolute; pointer-events: none; z-index: 5; min-width: 170px;
-            background: #fff; border: 1px solid rgba(11,11,11,0.10); border-radius: 10px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.10); padding: 8px 10px; font-size: .84rem;
-        }
-        .tt-title { color: var(--ink-2); font-weight: 600; margin-bottom: 4px; }
-        .tt-row { display: flex; align-items: center; gap: 8px; line-height: 1.6; }
-        .tt-row strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-        .tt-label { color: var(--ink-2); }
-        .tt-key { width: 12px; height: 2px; border-radius: 1px; flex: none; }
-        .tt-key.none { background: transparent; }
-        .table-toggle { background: none; border: none; color: var(--admin-primary); font-weight: 700; font-size: .85rem; padding: 6px 0 0; cursor: pointer; }
-        .viz-table { width: 100%; font-size: .85rem; margin-top: 8px; border-collapse: collapse; }
-        .viz-table th, .viz-table td { padding: 6px 8px; border-bottom: 1px solid #eef1f4; text-align: end; font-variant-numeric: tabular-nums; }
-        .viz-table th:first-child, .viz-table td:first-child { text-align: start; }
-        .viz-table th { color: var(--ink-2); font-weight: 600; }
-        .table-scroll { max-height: 360px; overflow: auto; }
-
-        /* ── Ranked lists (meter list) ──────────── */
-        .bank-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-        .bank-grid-2 > .admin-card { margin-bottom: 24px; }
-        @media (max-width: 860px) { .bank-grid-2 { grid-template-columns: 1fr; gap: 0; } }
-        .bl { display: grid; gap: 12px; margin-top: 6px; }
-        .bl-head { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; }
-        .bl-name { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .bl-val { color: var(--ink); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-        .bl-track { height: 8px; border-radius: 4px; background: #f0f2f4; margin-top: 4px; }
-        .bl-bar { height: 8px; border-radius: 4px; min-width: 2px; }
-        .bl-sub { font-size: .78rem; color: var(--ink-2); margin-top: 2px; }
-        .bl-empty { color: var(--ink-2); font-size: .9rem; }
-
         /* ── Uncategorized / rules / accounts ───── */
         .unc-row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eef1f4; }
         .unc-row:last-child { border-bottom: none; }
@@ -219,14 +86,18 @@
         .dir.in { background: #e3effc; color: #1b5aa6; }
         .dir.ut { background: #fdeee5; color: #a1460f; }
         .unc-form { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: #f6f8fa; border-radius: 12px; padding: 10px; }
-        .unc-form .bank-input { flex: 1 1 180px; height: 38px; }
-        .unc-form .bank-select { height: 38px; }
+        .unc-form .dash-input { flex: 1 1 180px; height: 38px; }
+        .unc-form .dash-select { height: 38px; }
+        @media (max-width: 576px) {
+            .unc-row { grid-template-columns: auto 1fr auto; }
+            .unc-row > .admin-secondary-btn { grid-column: 2 / -1; justify-self: start; }
+        }
 
         .rules-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
         .rules-table th { color: var(--ink-2); font-weight: 600; padding: 6px; text-align: start; }
         .rules-table td { padding: 4px 6px; vertical-align: middle; border-top: 1px solid #eef1f4; }
-        .rules-table .bank-input { width: 100%; height: 36px; font-size: .88rem; }
-        .rules-table .bank-select { height: 36px; font-size: .88rem; }
+        .rules-table .dash-input { width: 100%; height: 36px; font-size: .88rem; }
+        .rules-table .dash-select { height: 36px; font-size: .88rem; }
         .rules-table .num { color: var(--ink-2); width: 28px; }
         .rules-table .acts { white-space: nowrap; width: 1%; }
         @media (max-width: 700px) {
@@ -239,12 +110,40 @@
         .acc-row { display: grid; grid-template-columns: auto minmax(140px, 220px) 1fr; gap: 6px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eef1f4; }
         .acc-row:last-child { border-bottom: none; }
         .acc-facts { font-size: .85rem; color: #4b5f52; }
-        .acc-gaps { font-size: .82rem; color: #8a5a00; }
+        .acc-gaps { font-size: .82rem; color: var(--warn); }
         @media (max-width: 640px) { .acc-row { grid-template-columns: auto 1fr; } .acc-facts { grid-column: 1 / -1; } }
 
         .up-row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid #eef1f4; font-size: .86rem; }
         .up-row:last-child { border-bottom: none; }
         .up-row a { color: var(--admin-primary); font-weight: 700; }
+
+        /* ── Swish donors ───────────────────────── */
+        .donor-box { border-top: 1px solid #eef1f4; margin-top: 22px; padding-top: 18px; }
+        .donor-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+        .donor-head h6 { margin: 0 auto 0 0; font-weight: 700; color: #22332a; }
+        .donor-head .dash-input { flex: 1 1 220px; max-width: 320px; height: 38px; }
+        .donor-head .dash-select { height: 38px; }
+        .donor-only { font-size: .88rem; color: #4b5f52; display: inline-flex; gap: 6px; align-items: center; margin: 0; }
+        .donor-meta { font-size: .82rem; color: var(--ink-2); margin-bottom: 6px; }
+        .donor-row {
+            display: grid; grid-template-columns: minmax(130px, 170px) 1fr auto; gap: 2px 14px;
+            align-items: center; padding: 10px 0; border-bottom: 1px solid #eef1f4;
+        }
+        .donor-phone { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .donor-acc { font-size: .78rem; color: var(--ink-2); }
+        .donor-name { min-width: 0; }
+        .donor-name .nm { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+        .donor-name .nt { font-size: .82rem; color: var(--ink-2); overflow-wrap: anywhere; }
+        .donor-name .add { font-size: .85rem; }
+        .donor-num { text-align: end; white-space: nowrap; }
+        .donor-num strong { font-variant-numeric: tabular-nums; color: var(--ink); }
+        .donor-num div { font-size: .78rem; color: var(--ink-2); }
+        .donor-form { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; background: #f6f8fa; border-radius: 12px; padding: 10px; margin-top: 6px; }
+        .donor-form .dash-input { flex: 1 1 200px; height: 38px; }
+        @media (max-width: 576px) {
+            .donor-row { grid-template-columns: 1fr auto; }
+            .donor-name { grid-column: 1 / -1; order: 3; }
+        }
     </style>
 </head>
 
@@ -253,153 +152,227 @@
     <div id="header-placeholder"></div>
     <!-- Header End -->
 
-    <div class="bank-page" style="margin-top: 64px;">
-        <div class="bank-toolbar">
-            <a href="/admin/"><i class="fas fa-arrow-left me-1"></i> Admin</a>
-            <span class="bank-toolbar-title"><i class="fas fa-university me-1"></i> Bank — kontoutdrag och statistik</span>
-            <button type="button" class="bank-toolbar-logout"
-                onclick="sessionStorage.removeItem('alsalam_admin_auth');sessionStorage.removeItem('alsalam_admin_password');location.href='/admin/';">
-                <i class="fas fa-sign-out-alt me-1"></i> Logga ut
+    <div class="dash-page" style="margin-top: 64px;">
+        <div class="dash-toolbar">
+            <a class="back" href="/admin/"><i class="fas fa-arrow-left me-1"></i> Admin</a>
+            <span class="dash-toolbar-title"><i class="fas fa-university me-1"></i> Bank — statistik</span>
+            <span class="spacer"></span>
+            <button type="button" class="tool-btn" id="settings-btn" aria-pressed="false">
+                <i class="fas fa-cog me-1"></i> Inställningar<span class="dot" id="settings-dot" title="Det finns okategoriserade transaktioner" hidden></span>
             </button>
-        </div>
-
-        <!-- Upload -->
-        <div class="admin-card">
-            <h5><i class="fas fa-file-upload me-2"></i> Ladda upp kontoutdrag</h5>
-            <p class="bank-note">
-                Exportera transaktionerna från Swedbank som Excel (eller CSV) och släpp filerna här, gärna flera på en gång
-                och från alla tre kontona. Perioder som överlappar går bra: filen som laddas upp sist ersätter de dagar den
-                täcker, och flera filer importeras i den ordning de exporterades.
-            </p>
-            <label class="bank-drop" id="bank-drop">
-                <input type="file" id="bank-file-input" accept=".xlsx,.xls,.csv" multiple>
-                <i class="fas fa-cloud-upload-alt"></i>
-                <span><strong>Välj filer</strong> eller dra hit dem</span>
-                <small>.xlsx, .xls eller .csv från internetbanken</small>
-            </label>
-            <div class="queue" id="bank-queue"></div>
-            <div class="new-accounts" id="bank-new-accounts"></div>
-            <div class="bank-actions" id="bank-actions" hidden>
-                <button type="button" class="admin-submit-btn" id="bank-import-btn" disabled>
-                    <i class="fas fa-database me-2"></i> Importera
-                </button>
-                <button type="button" class="admin-secondary-btn" id="bank-clear-btn">Rensa listan</button>
-            </div>
-            <div class="admin-feedback" id="bank-upload-feedback"></div>
+            <button type="button" class="logout-btn" id="logout-btn" title="Logga ut" aria-label="Logga ut"><i class="fas fa-sign-out-alt"></i><span class="btn-label"> Logga ut</span></button>
         </div>
 
         <div class="admin-feedback" id="bank-stats-feedback"></div>
 
-        <div class="admin-card" id="bank-empty" hidden>
-            <h5><i class="fas fa-chart-bar me-2"></i> Statistik</h5>
-            <p class="bank-note mb-0">Ingen bankdata än. Ladda upp ett eller flera kontoutdrag ovan så visas statistiken här.</p>
-        </div>
-
-        <div id="bank-stats" hidden>
-            <!-- One filter row scopes everything below -->
-            <div class="bank-filters">
-                <select class="bank-select" id="f-account" aria-label="Konto"></select>
-                <select class="bank-select" id="f-year" aria-label="År"></select>
-                <select class="bank-select" id="f-month" aria-label="Månad"></select>
-                <span class="spacer"></span>
-                <button type="button" class="admin-secondary-btn small-btn" id="bank-refresh-btn" title="Räkna om statistiken från bankarket">
-                    <i class="fas fa-sync-alt me-1"></i> Uppdatera
-                </button>
+        <!-- ═══════════════ Dashboard ═══════════════ -->
+        <section id="view-dash">
+            <div class="admin-card" id="bank-empty" hidden>
+                <h5><i class="fas fa-chart-bar me-2"></i> Ingen bankdata än</h5>
+                <p class="dash-note">Ladda upp kontoutdrag från Swedbank så visas statistiken här.</p>
+                <button type="button" class="admin-submit-btn" data-goto="upload"><i class="fas fa-file-upload me-2"></i> Ladda upp kontoutdrag</button>
             </div>
-            <div class="coverage" id="bank-coverage"></div>
 
-            <div class="stats-body" id="stats-body">
-                <div class="kpi-row" id="bank-kpis"></div>
-                <div class="note-incomplete" id="bank-incomplete" hidden></div>
+            <div id="bank-stats" hidden>
+                <!-- One filter row scopes everything below -->
+                <div class="dash-filters">
+                    <select class="dash-select" id="f-account" aria-label="Konto"></select>
+                    <select class="dash-select" id="f-year" aria-label="År"></select>
+                    <select class="dash-select" id="f-month" aria-label="Månad"></select>
+                    <span class="spacer"></span>
+                    <button type="button" class="admin-secondary-btn small-btn" id="bank-refresh-btn" title="Räkna om statistiken från bankarket">
+                        <i class="fas fa-sync-alt me-1"></i> Uppdatera
+                    </button>
+                </div>
+                <div class="coverage" id="bank-coverage"></div>
+
+                <div class="stats-body" id="stats-body">
+                    <div class="kpi-row" id="bank-kpis"></div>
+                    <div class="note-incomplete" id="bank-incomplete" hidden></div>
+
+                    <div class="admin-card">
+                        <div class="card-head">
+                            <h5 id="flow-title">Intäkter och kostnader</h5>
+                            <div class="legend" id="flow-legend"></div>
+                        </div>
+                        <div class="chart-wrap" id="flow-chart"></div>
+                        <p class="chart-foot" id="flow-foot"></p>
+                        <button type="button" class="table-toggle" data-table="flow-table">Visa som tabell</button>
+                        <div class="table-scroll" id="flow-table" hidden></div>
+                    </div>
+
+                    <div class="dash-grid-2">
+                        <div class="admin-card">
+                            <h5>Intäkter per kategori</h5>
+                            <div class="bl" id="cat-in"></div>
+                            <div class="bl-foot" id="cat-in-foot" hidden></div>
+                        </div>
+                        <div class="admin-card">
+                            <h5>Kostnader per kategori</h5>
+                            <div class="bl" id="cat-out"></div>
+                            <div class="bl-foot" id="cat-out-foot" hidden></div>
+                        </div>
+                    </div>
+
+                    <!-- Swish donors -->
+                    <div class="admin-card" id="swish-card">
+                        <div class="card-head">
+                            <h5 id="swish-title"><i class="fas fa-mobile-alt me-2"></i>Swish-givare</h5>
+                            <div class="legend" id="swish-legend"></div>
+                        </div>
+                        <p class="dash-note mb-3">Alla som swishat till oss, räknade på telefonnumret i bankfilen. En ny givare är någon vars första swish någonsin kom under perioden.</p>
+                        <div class="kpi-row in-card" id="swish-kpis"></div>
+                        <div class="chart-wrap" id="swish-chart"></div>
+                        <p class="chart-foot" id="swish-foot"></p>
+                        <button type="button" class="table-toggle" data-table="swish-table">Visa som tabell</button>
+                        <div class="table-scroll" id="swish-table" hidden></div>
+
+                        <div class="donor-box">
+                            <div class="donor-head">
+                                <h6>Alla givare</h6>
+                                <a class="admin-secondary-btn small-btn" id="donor-tab-link" target="_blank" rel="noopener" hidden>
+                                    <i class="fas fa-table me-1"></i> Öppna i Google Sheets
+                                </a>
+                            </div>
+                            <div id="donor-start">
+                                <p class="dash-note mb-2">
+                                    Listan sparas också i bankarket, fliken <strong>Swish-givare</strong>, och byggs om efter varje uppladdning.
+                                    Namn och anteckningar som du skriver in (här eller i arket) finns kvar.
+                                </p>
+                                <button type="button" class="admin-submit-btn small-btn" id="donor-load-btn"><i class="fas fa-users me-1"></i> Visa alla givare</button>
+                            </div>
+                            <div id="donor-ui" hidden>
+                                <div class="donor-head">
+                                    <input class="dash-input" id="donor-search" type="search" placeholder="Sök nummer, namn eller anteckning" aria-label="Sök givare">
+                                    <select class="dash-select" id="donor-sort" aria-label="Sortera"></select>
+                                    <label class="donor-only" id="donor-only-wrap" hidden><input type="checkbox" id="donor-only"> <span id="donor-only-text"></span></label>
+                                </div>
+                                <div class="donor-meta" id="donor-meta"></div>
+                                <div id="donor-list"></div>
+                                <button type="button" class="table-toggle" id="donor-more" hidden></button>
+                            </div>
+                            <div class="admin-feedback" id="donor-feedback"></div>
+                        </div>
+                    </div>
+
+                    <div class="dash-grid-2">
+                        <div class="admin-card">
+                            <h5>Största avsändare</h5>
+                            <p class="dash-note mb-1">Swish-nummer (med namn om du lagt till det), eller betalningstypen när banken inte visar avsändaren.</p>
+                            <div class="bl" id="cp-in"></div>
+                        </div>
+                        <div class="admin-card">
+                            <h5>Största mottagare</h5>
+                            <p class="dash-note mb-1">Butiker, företag och myndigheter vi betalat till.</p>
+                            <div class="bl" id="cp-out"></div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="card-head">
+                            <h5 id="bal-title">Saldo över tid</h5>
+                            <div class="legend" id="bal-legend"></div>
+                        </div>
+                        <div class="chart-wrap" id="bal-chart"></div>
+                        <p class="chart-foot">Bokfört saldo vid dagens slut. Linjen går rakt tills nästa transaktion.</p>
+                        <button type="button" class="table-toggle" data-table="bal-table">Visa som tabell</button>
+                        <div class="table-scroll" id="bal-table" hidden></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════ Settings ═══════════════ -->
+        <section id="view-settings" hidden>
+            <div class="settings-head">
+                <button type="button" class="admin-secondary-btn small-btn" id="settings-back"><i class="fas fa-arrow-left me-1"></i> Till statistiken</button>
+                <h4>Inställningar</h4>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Inställningar">
+                <button type="button" class="tab" role="tab" id="tab-upload" data-tab="upload" aria-controls="panel-upload">Ladda upp</button>
+                <button type="button" class="tab" role="tab" id="tab-categories" data-tab="categories" aria-controls="panel-categories">Kategorier<span class="count" id="unc-count" hidden></span></button>
+                <button type="button" class="tab" role="tab" id="tab-accounts" data-tab="accounts" aria-controls="panel-accounts">Konton och uppladdningar</button>
+            </div>
+
+            <!-- Upload -->
+            <div id="panel-upload" role="tabpanel" aria-labelledby="tab-upload">
+                <div class="admin-card">
+                    <h5><i class="fas fa-file-upload me-2"></i> Ladda upp kontoutdrag</h5>
+                    <p class="dash-note">
+                        Exportera transaktionerna från Swedbank som Excel (eller CSV) och släpp filerna här, gärna flera på en gång
+                        och från alla tre kontona. Perioder som överlappar går bra: filen som laddas upp sist ersätter de dagar den
+                        täcker, och flera filer importeras i den ordning de exporterades.
+                    </p>
+                    <label class="bank-drop" id="bank-drop">
+                        <input type="file" id="bank-file-input" accept=".xlsx,.xls,.csv" multiple>
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span><strong>Välj filer</strong> eller dra hit dem</span>
+                        <small>.xlsx, .xls eller .csv från internetbanken</small>
+                    </label>
+                    <div class="queue" id="bank-queue"></div>
+                    <div class="new-accounts" id="bank-new-accounts"></div>
+                    <div class="dash-actions" id="upload-actions" hidden>
+                        <button type="button" class="admin-submit-btn" id="bank-import-btn" disabled>
+                            <i class="fas fa-database me-2"></i> Importera
+                        </button>
+                        <button type="button" class="admin-secondary-btn" id="bank-clear-btn">Rensa listan</button>
+                    </div>
+                    <div class="admin-feedback" id="bank-upload-feedback"></div>
+                    <div class="dash-actions" id="upload-done" hidden>
+                        <button type="button" class="admin-submit-btn small-btn" data-goto="dash"><i class="fas fa-chart-bar me-1"></i> Visa statistiken</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div id="panel-categories" role="tabpanel" aria-labelledby="tab-categories" hidden>
+                <div class="admin-card">
+                    <h5><i class="fas fa-question-circle me-2"></i> Okategoriserat</h5>
+                    <p class="dash-note">Transaktioner som ingen regel känner igen (hela historiken, alla konton). Lägg till en regel så sorteras de, även bakåt i tiden.</p>
+                    <div id="unc-list"></div>
+                </div>
 
                 <div class="admin-card">
-                    <div class="card-head">
-                        <h5 id="flow-title">Intäkter och kostnader</h5>
-                        <div class="legend" id="flow-legend"></div>
+                    <h5><i class="fas fa-tags me-2"></i> Kategoriregler</h5>
+                    <p class="dash-note">
+                        Varje transaktion jämförs med reglerna uppifrån och ned, och den första som passar bestämmer kategorin.
+                        Skriv ord som ska finnas i texten (typ och referens), flera alternativ med <code>|</code>.
+                        <code>^</code> först betyder att texten ska börja så. Stora och små bokstäver spelar ingen roll.
+                    </p>
+                    <div class="table-responsive">
+                        <table class="rules-table">
+                            <thead><tr><th>#</th><th>Om texten innehåller</th><th>Riktning</th><th>Kategori</th><th></th></tr></thead>
+                            <tbody id="rules-body"></tbody>
+                        </table>
                     </div>
-                    <div class="chart-wrap" id="flow-chart"></div>
-                    <p class="chart-foot" id="flow-foot"></p>
-                    <button type="button" class="table-toggle" data-table="flow-table">Visa som tabell</button>
-                    <div class="table-scroll" id="flow-table" hidden></div>
+                    <datalist id="cat-names"></datalist>
+                    <div class="dash-actions">
+                        <button type="button" class="admin-secondary-btn small-btn" id="rule-add-btn"><i class="fas fa-plus me-1"></i> Ny regel</button>
+                        <button type="button" class="admin-submit-btn small-btn" id="rules-save-btn"><i class="fas fa-save me-1"></i> Spara regler</button>
+                    </div>
+                    <div class="admin-feedback" id="rules-feedback"></div>
                 </div>
+            </div>
 
-                <div class="bank-grid-2">
-                    <div class="admin-card">
-                        <h5>Intäkter per kategori</h5>
-                        <div class="bl" id="cat-in"></div>
-                    </div>
-                    <div class="admin-card">
-                        <h5>Kostnader per kategori</h5>
-                        <div class="bl" id="cat-out"></div>
-                    </div>
-                </div>
-
-                <div class="bank-grid-2">
-                    <div class="admin-card">
-                        <h5>Största avsändare</h5>
-                        <p class="bank-note mb-1">Swish-nummer, eller betalningstypen när banken inte visar avsändaren.</p>
-                        <div class="bl" id="cp-in"></div>
-                    </div>
-                    <div class="admin-card">
-                        <h5>Största mottagare</h5>
-                        <p class="bank-note mb-1">Butiker, företag och myndigheter vi betalat till.</p>
-                        <div class="bl" id="cp-out"></div>
-                    </div>
-                </div>
-
+            <!-- Accounts + uploads -->
+            <div id="panel-accounts" role="tabpanel" aria-labelledby="tab-accounts" hidden>
                 <div class="admin-card">
-                    <div class="card-head">
-                        <h5 id="bal-title">Saldo över tid</h5>
-                        <div class="legend" id="bal-legend"></div>
+                    <h5><i class="fas fa-wallet me-2"></i> Konton</h5>
+                    <div id="acc-list"></div>
+                    <div class="dash-actions">
+                        <button type="button" class="admin-submit-btn small-btn" id="acc-save-btn"><i class="fas fa-save me-1"></i> Spara namn</button>
+                        <a class="admin-secondary-btn small-btn" id="sheet-link" target="_blank" rel="noopener" hidden>
+                            <i class="fas fa-table me-1"></i> Öppna bankarket i Google Sheets
+                        </a>
                     </div>
-                    <div class="chart-wrap" id="bal-chart"></div>
-                    <p class="chart-foot">Bokfört saldo vid dagens slut. Linjen går rakt tills nästa transaktion.</p>
-                    <button type="button" class="table-toggle" data-table="bal-table">Visa som tabell</button>
-                    <div class="table-scroll" id="bal-table" hidden></div>
+                    <div class="admin-feedback" id="acc-feedback"></div>
+                </div>
+                <div class="admin-card">
+                    <h5><i class="fas fa-history me-2"></i> Senaste uppladdningar</h5>
+                    <div id="up-list"></div>
                 </div>
             </div>
-
-            <div class="admin-card">
-                <h5><i class="fas fa-question-circle me-2"></i> Okategoriserat</h5>
-                <p class="bank-note">Transaktioner som ingen regel känner igen (hela historiken, alla konton). Lägg till en regel så sorteras de, även bakåt i tiden.</p>
-                <div id="unc-list"></div>
-            </div>
-
-            <div class="admin-card">
-                <h5><i class="fas fa-tags me-2"></i> Kategoriregler</h5>
-                <p class="bank-note">
-                    Varje transaktion jämförs med reglerna uppifrån och ned, och den första som passar bestämmer kategorin.
-                    Skriv ord som ska finnas i texten (typ och referens), flera alternativ med <code>|</code>.
-                    <code>^</code> först betyder att texten ska börja så. Stora och små bokstäver spelar ingen roll.
-                </p>
-                <div class="table-responsive">
-                    <table class="rules-table">
-                        <thead><tr><th>#</th><th>Om texten innehåller</th><th>Riktning</th><th>Kategori</th><th></th></tr></thead>
-                        <tbody id="rules-body"></tbody>
-                    </table>
-                </div>
-                <datalist id="cat-names"></datalist>
-                <div class="bank-actions">
-                    <button type="button" class="admin-secondary-btn small-btn" id="rule-add-btn"><i class="fas fa-plus me-1"></i> Ny regel</button>
-                    <button type="button" class="admin-submit-btn small-btn" id="rules-save-btn"><i class="fas fa-save me-1"></i> Spara regler</button>
-                </div>
-                <div class="admin-feedback" id="rules-feedback"></div>
-            </div>
-
-            <div class="admin-card">
-                <h5><i class="fas fa-wallet me-2"></i> Konton och uppladdningar</h5>
-                <div id="acc-list"></div>
-                <div class="bank-actions">
-                    <button type="button" class="admin-submit-btn small-btn" id="acc-save-btn"><i class="fas fa-save me-1"></i> Spara namn</button>
-                    <a class="admin-secondary-btn small-btn" id="sheet-link" target="_blank" rel="noopener" hidden>
-                        <i class="fas fa-table me-1"></i> Öppna bankarket i Google Sheets
-                    </a>
-                </div>
-                <div class="admin-feedback" id="acc-feedback"></div>
-                <h6 class="mt-4 fw-bold">Senaste uppladdningar</h6>
-                <div id="up-list"></div>
-            </div>
-        </div>
+        </section>
     </div>
 
     <!-- Footer Start -->
@@ -419,6 +392,8 @@
 
     <!-- Reads the Swedbank exports in the browser (Excel via SheetJS, loaded on demand) -->
     <script src="admin/bank-parse.js"></script>
+    <!-- Shared charts -->
+    <script src="admin/dashkit.js"></script>
 
     <!-- Load Header and Footer -->
     <script>
@@ -440,79 +415,63 @@
     (function () {
         'use strict';
 
-        var GAS_URL = 'https://script.google.com/macros/s/AKfycbwjSkxeJNx8akQSNlnkEuOm-Rd8j2KbhFJsnfjb2AQ1USq3EhlHkAJ4ASXix-qdouom/exec';
-        var PASSWORD_KEY = 'alsalam_admin_password';
+        var K = window.DashKit;
+        var $ = K.$, h = K.h, clear = K.clear, feedback = K.feedback, api = K.api;
+        var num = K.num, kr = K.kr, signedKr = K.signedKr, pct = K.pct, pad2 = K.pad2, daysIn = K.daysIn;
+        var nextDay = K.nextDay, prevDay = K.prevDay, ymLabel = K.ymLabel, dateLabel = K.dateLabel;
+        var MONTHS = K.MONTHS, MONTHS_LONG = K.MONTHS_LONG;
+
         var SHEETJS_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
 
+        // Chart colours: validated pairs from the dataviz reference palette
         var COLOR_IN = '#257de0', COLOR_OUT = '#f47230';
         var ACCOUNT_COLORS = ['#6a4ce2', '#00b894', '#f2a600'];   // fixed per account, all-pairs validated
-        var GRID = '#e7e7e7', AXIS = '#c2c2c2';
-        var MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
-        var MONTHS_LONG = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+        var COLOR_RETURNING = '#257de0', COLOR_NEW = '#ee7fac';   // Swish donors (stacked pair validated)
         var OTHER_CATS = ['Övriga intäkter', 'Övriga kostnader'];
         var NAME_SUGGESTIONS = ['Skola', 'Waqf', 'Drift'];
+        var DONOR_PAGE = 20;
 
         var state = {
             meta: null,        // { accounts, uploads, sheetUrl } from bank-meta
             stats: null,       // bank-stats response
             acc: 'all', year: '', month: 'all',
-            queue: [], newNames: {}, rules: [], importing: false
+            queue: [], newNames: {}, rules: [], importing: false,
+            view: 'dash', tab: 'upload',
+            donors: null,      // { donors, years, tabUrl } from bank-donors
+            donorShown: DONOR_PAGE, editing: ''
         };
 
-        // ── DOM helpers (text always via textContent) ────────────
-        function $(id) { return document.getElementById(id); }
-        function build(el, attrs, kids) {
-            Object.keys(attrs || {}).forEach(function (k) {
-                var v = attrs[k];
-                if (v == null || v === false) return;
-                if (k === 'text') el.textContent = v;
-                else if (k === 'class') el.setAttribute('class', v);
-                else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
-                else el.setAttribute(k, v === true ? '' : v);
-            });
-            (kids || []).forEach(function (c) {
-                if (c == null || c === false) return;
-                el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
-            });
-            return el;
-        }
-        function h(tag, attrs, kids) { return build(document.createElement(tag), attrs, kids); }
-        function s(tag, attrs, kids) { return build(document.createElementNS('http://www.w3.org/2000/svg', tag), attrs, kids); }
-        function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); return el; }
-
-        function feedback(id, msg, type) {
-            var el = $(id);
-            el.className = 'admin-feedback' + (msg ? ' ' + (type || 'info') : '');
-            el.textContent = msg || '';
-        }
-
-        // ── Formatting ───────────────────────────────────────────
-        var NF0 = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 0 });
-        var NFC = new Intl.NumberFormat('sv-SE', { notation: 'compact', maximumFractionDigits: 1 });
-        function kr(n) { return NF0.format(Math.round(n)) + '\u00a0kr'; }
-        function num(n) { return NF0.format(n); }
         function txCount(n) { return num(n) + (n === 1 ? ' transaktion' : ' transaktioner'); }
-        function compact(n) { return Math.abs(n) < 10000 ? NF0.format(n) : NFC.format(n); }
-        function pad2(n) { return (n < 10 ? '0' : '') + n; }
-        function daysIn(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
-        function dayMs(iso) { return Date.parse(iso + 'T00:00:00Z'); }
-        function isoOf(ms) { return new Date(ms).toISOString().slice(0, 10); }
-        function nextDay(iso) { return isoOf(dayMs(iso) + 86400000); }
-        function prevDay(iso) { return isoOf(dayMs(iso) - 86400000); }
-        function ymLabel(ym) { var p = ym.split('-'); return MONTHS_LONG[+p[1] - 1] + ' ' + p[0]; }
-        function dateLabel(iso) { var p = iso.split('-'); return (+p[2]) + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0]; }
         function accName(id) {
             var a = accountById(id);
             return (a && a.name ? a.name : 'Konto') + ' (…' + String(id).slice(-4) + ')';
         }
 
-        // ── Backend ──────────────────────────────────────────────
-        function api(action, params) {
-            var body = new URLSearchParams();
-            body.append('action', action);
-            body.append('password', sessionStorage.getItem(PASSWORD_KEY) || '');
-            Object.keys(params || {}).forEach(function (k) { body.append(k, params[k]); });
-            return fetch(GAS_URL, { method: 'POST', body: body }).then(function (r) { return r.json(); });
+        // ═════════════════════════════════════════════════════════
+        // Views: dashboard ⇄ settings (#installningar[/kategorier|/konton])
+        // ═════════════════════════════════════════════════════════
+        var TAB_HASH = { upload: '', categories: '/kategorier', accounts: '/konton' };
+
+        function go(target) {
+            if (target === 'dash') { history.pushState(null, '', location.pathname + location.search); applyRoute(); return; }
+            location.hash = 'installningar' + (TAB_HASH[target] || '');
+        }
+
+        function applyRoute() {
+            var m = /^#installningar(\/(kategorier|konton))?$/.exec(location.hash);
+            var prevView = state.view;
+            state.view = m ? 'settings' : 'dash';
+            if (m) state.tab = m[2] === 'kategorier' ? 'categories' : m[2] === 'konton' ? 'accounts' : 'upload';
+            $('view-dash').hidden = state.view !== 'dash';
+            $('view-settings').hidden = state.view !== 'settings';
+            $('settings-btn').setAttribute('aria-pressed', state.view === 'settings' ? 'true' : 'false');
+            ['upload', 'categories', 'accounts'].forEach(function (t) {
+                $('tab-' + t).setAttribute('aria-selected', state.tab === t ? 'true' : 'false');
+                $('panel-' + t).hidden = state.tab !== t;
+            });
+            if (prevView !== state.view) window.scrollTo(0, 0);
+            // Charts drawn while hidden have no width: redraw on the way back
+            if (state.view === 'dash' && state.stats && !$('bank-stats').hidden) { renderFlow(); renderSwish(); renderBalance(); }
         }
 
         // ═════════════════════════════════════════════════════════
@@ -566,6 +525,7 @@
                 }).then(renderQueue);
             });
             feedback('bank-upload-feedback', '');
+            $('upload-done').hidden = true;
             renderQueue();
         }
 
@@ -599,7 +559,7 @@
                     kids.push(h('div', { class: 'queue-facts' }, [
                         h('span', { text: (known ? known.name : 'Nytt konto') + ' …' + p.account.slice(-4) + (p.product ? ' (' + p.product + ')' : '') }),
                         h('span', { text: p.periodStart + ' – ' + p.periodEnd }),
-                        h('span', { text: num(p.rows.length) + ' transaktioner' }),
+                        h('span', { text: txCount(p.rows.length) }),
                         h('span', { text: 'in ' + kr(p.sumIn) + ', ut ' + kr(-p.sumOut) }),
                         p.created ? h('span', { text: 'exporterad ' + p.created }) : null
                     ]));
@@ -613,7 +573,7 @@
                     var r = item.result;
                     kids.push(h('div', {
                         class: 'queue-msg ok',
-                        text: num(r.inserted) + ' transaktioner sparade för ' + r.windowStart + ' – ' + r.windowEnd +
+                        text: txCount(r.inserted) + ' sparade för ' + r.windowStart + ' – ' + r.windowEnd +
                             (r.replaced ? ', ' + num(r.replaced) + ' äldre ersattes.' : '.') + (r.driveWarning ? ' ' + r.driveWarning : '')
                     }));
                 }
@@ -621,7 +581,7 @@
                 box.appendChild(h('div', { class: 'queue-item' }, kids));
             });
             renderNewAccounts();
-            $('bank-actions').hidden = !state.queue.length;
+            $('upload-actions').hidden = !state.queue.length;
             updateImportButton();
         }
 
@@ -641,7 +601,7 @@
                 box.appendChild(h('div', { class: 'new-account' }, [
                     h('label', { for: id, text: 'Konto …' + p.account.slice(-4) + (p.product ? ' (' + p.product + ')' : '') + ' är nytt här. Vad heter det?' }),
                     h('input', {
-                        id: id, class: 'bank-input', type: 'text', maxlength: '40', list: id + '-list',
+                        id: id, class: 'dash-input', type: 'text', maxlength: '40', list: id + '-list',
                         placeholder: 'Skola, Waqf, Drift …', value: state.newNames[p.account] || '',
                         oninput: function (e) { state.newNames[p.account] = e.target.value.trim(); updateImportButton(); }
                     }),
@@ -707,6 +667,7 @@
             });
             if (!items.length) return;
             state.importing = true;
+            $('upload-done').hidden = true;
             renderQueue();
             var chain = Promise.resolve();
             items.forEach(function (item) { chain = chain.then(function () { return importOne(item); }); });
@@ -715,10 +676,14 @@
                 var done = items.filter(function (i) { return i.status === 'done'; }).length;
                 var failed = items.length - done;
                 feedback('bank-upload-feedback',
-                    done + ' av ' + items.length + ' filer importerade.' + (failed ? ' Se felen ovan.' : ' Statistiken räknas om…'),
-                    failed ? 'error' : 'success');
+                    done + ' av ' + items.length + ' filer importerade.' + (failed ? ' Se felen ovan.' : ' Statistiken och Swish-listan räknas om…'),
+                    failed ? 'error' : 'info');
                 renderQueue();
-                return loadMeta().then(function () { return loadStats(true); });
+                state.donors = null;   // the donor list changes with the data
+                return loadMeta().then(function () { return loadStats(true); }).then(function () {
+                    if (!failed) feedback('bank-upload-feedback', done + ' av ' + items.length + ' filer importerade. Statistiken är uppdaterad.', 'success');
+                    $('upload-done').hidden = !done;
+                });
             });
         }
 
@@ -790,6 +755,10 @@
             var y = +ym.slice(0, 4), m = +ym.slice(5, 7);
             return incomplete(ym + '-01', ym + '-' + pad2(daysIn(y, m)));
         }
+        function yearIncomplete(y) {
+            for (var m = 1; m <= 12; m++) if (monthIncomplete(y + '-' + pad2(m))) return true;
+            return false;
+        }
 
         // ═════════════════════════════════════════════════════════
         // Statistics: rendering
@@ -819,7 +788,7 @@
             if (state.year !== 'all') {
                 MONTHS_LONG.forEach(function (name, i) {
                     var ym = state.year + '-' + pad2(i + 1);
-                    if (totals[ym]) mSel.appendChild(h('option', { value: pad2(i + 1), text: name.charAt(0).toUpperCase() + name.slice(1) }));
+                    if (totals[ym]) mSel.appendChild(h('option', { value: pad2(i + 1), text: K.capital(name) }));
                 });
             }
             if (state.year === 'all' || !totals[state.year + '-' + state.month]) state.month = 'all';
@@ -832,6 +801,8 @@
             renderKpis();
             renderFlow();
             renderCategories();
+            renderSwish();
+            renderDonors();
             renderCounterparties();
             renderBalance();
         }
@@ -868,20 +839,16 @@
             return v;
         }
 
-        function kpi(label, value, sub, subClass, swatch) {
-            return h('div', { class: 'kpi' }, [
-                h('div', { class: 'kpi-label' }, [swatch ? h('span', { class: 'swatch', style: 'background:' + swatch }) : null, label]),
-                h('div', { class: 'kpi-value', text: value }),
-                sub ? h('div', { class: 'kpi-sub ' + (subClass || ''), text: sub }) : null
-            ]);
-        }
-
         function delta(cur, prev, upIsGood, prevLabel) {
             if (!prev) return [null, ''];
             var d = (cur - prev) / Math.abs(prev) * 100;
             var up = d >= 0;
-            var text = (up ? '▲ ' : '▼ ') + (up ? '+' : '−') + NF0.format(Math.abs(d)) + ' % mot ' + prevLabel;
+            var text = (up ? '▲ ' : '▼ ') + (up ? '+' : '−') + K.num(Math.abs(d)) + ' % mot ' + prevLabel;
             return [text, (up === upIsGood) ? 'good' : 'bad'];
+        }
+
+        function prevPeriodLabel() {
+            return state.month !== 'all' ? MONTHS[+state.month - 1] + ' ' + (+state.year - 1) : 'samma period ' + (+state.year - 1);
         }
 
         function renderKpis() {
@@ -900,7 +867,7 @@
                     if (p) { any = true; for (var k = 0; k < 4; k++) prev[k] += p[k]; }
                 });
                 if (!any) prev = null;
-                prevLabel = state.month !== 'all' ? MONTHS[+state.month - 1] + ' ' + (+state.year - 1) : 'samma period ' + (+state.year - 1);
+                prevLabel = prevPeriodLabel();
             }
 
             var range = periodRange();
@@ -925,10 +892,10 @@
             var dNet = prev ? delta(net, prev[0] + prev[1], true, prevLabel) : [null, ''];
 
             var box = clear($('bank-kpis'));
-            box.appendChild(kpi('Intäkter', kr(cur[0]), dIn[0] || txCount(cur[2]) + ' in', dIn[1], COLOR_IN));
-            box.appendChild(kpi('Kostnader', kr(-cur[1]), dOut[0] || txCount(cur[3]) + ' ut', dOut[1], COLOR_OUT));
-            box.appendChild(kpi('Netto', (net < 0 ? '−' : '') + kr(Math.abs(net)), dNet[0] || 'intäkter minus kostnader', dNet[1]));
-            box.appendChild(kpi('Saldo', hasBal ? kr(bal) : '–', balSub));
+            box.appendChild(K.kpi('Intäkter', kr(cur[0]), dIn[0] || txCount(cur[2]) + ' in', dIn[1], COLOR_IN));
+            box.appendChild(K.kpi('Kostnader', kr(-cur[1]), dOut[0] || txCount(cur[3]) + ' ut', dOut[1], COLOR_OUT));
+            box.appendChild(K.kpi('Netto', signedKr(net), dNet[0] || 'intäkter minus kostnader', dNet[1]));
+            box.appendChild(K.kpi('Saldo', hasBal ? kr(bal) : '–', balSub));
 
             var inc = yms.filter(monthIncomplete);
             var note = $('bank-incomplete');
@@ -947,13 +914,12 @@
                 var years = {};
                 Object.keys(totals).forEach(function (ym) { years[ym.slice(0, 4)] = true; });
                 Object.keys(years).sort().forEach(function (y) {
-                    var t = [0, 0, 0, 0], inc = false;
+                    var t = [0, 0, 0, 0];
                     for (var m = 1; m <= 12; m++) {
                         var v = totals[y + '-' + pad2(m)];
                         if (v) for (var k = 0; k < 4; k++) t[k] += v[k];
-                        if (monthIncomplete(y + '-' + pad2(m))) inc = true;
                     }
-                    labels.push(y); keys.push(y); vin.push(t[0]); vout.push(-t[1]); counts.push(t[2] + t[3]); flags.push(inc);
+                    labels.push(y); keys.push(y); vin.push(t[0]); vout.push(-t[1]); counts.push(t[2] + t[3]); flags.push(yearIncomplete(y));
                 });
                 $('flow-title').textContent = 'Intäkter och kostnader per år';
             } else {
@@ -966,169 +932,43 @@
             }
             var emphasis = state.year !== 'all' && state.month !== 'all' ? +state.month - 1 : -1;
 
-            legend($('flow-legend'), [{ name: 'Intäkter', color: COLOR_IN }, { name: 'Kostnader', color: COLOR_OUT }], 'rect');
-            columnChart($('flow-chart'), {
-                labels: labels, flags: flags, emphasis: emphasis,
+            K.legend($('flow-legend'), [{ name: 'Intäkter', color: COLOR_IN }, { name: 'Kostnader', color: COLOR_OUT }], 'rect');
+            K.columnChart($('flow-chart'), {
+                labels: labels, flags: flags, emphasis: emphasis, fmt: kr, ariaLabel: $('flow-title').textContent,
                 series: [{ name: 'Intäkter', color: COLOR_IN, values: vin }, { name: 'Kostnader', color: COLOR_OUT, values: vout }],
                 title: function (i) { return state.year === 'all' ? keys[i] : ymLabel(keys[i]); },
                 extra: function (i) {
-                    var net = vin[i] - vout[i];
-                    var rows = [{ label: 'netto', value: (net < 0 ? '−' : '') + kr(Math.abs(net)) }, { label: 'transaktioner', value: num(counts[i]) }];
+                    var rows = [{ label: 'netto', value: signedKr(vin[i] - vout[i]) }, { label: 'transaktioner', value: num(counts[i]) }];
                     if (flags[i]) rows.push({ label: 'vissa dagar saknas', value: '⚠' });
                     return rows;
                 },
-                onSelect: function (i) {
-                    if (state.year === 'all') { state.year = keys[i]; state.month = 'all'; }
-                    else if (counts[i]) { state.month = state.month === pad2(i + 1) ? 'all' : pad2(i + 1); }
-                    fillYearMonth();
-                    renderAll();
-                }
+                onSelect: selectColumn(keys, counts)
             });
             $('flow-foot').textContent = (flags.some(Boolean) ? '* vissa dagar saknas i bankdatan. ' : '') +
                 (state.year === 'all' ? 'Klicka på ett år för att se dess månader.' : 'Klicka på en månad för att välja den.');
 
             var rows = labels.map(function (l, i) {
-                return [state.year === 'all' ? keys[i] : ymLabel(keys[i]) + (flags[i] ? ' *' : ''), kr(vin[i]), kr(vout[i]), (vin[i] - vout[i] < 0 ? '−' : '') + kr(Math.abs(vin[i] - vout[i])), num(counts[i])];
+                return [state.year === 'all' ? keys[i] : ymLabel(keys[i]) + (flags[i] ? ' *' : ''), kr(vin[i]), kr(vout[i]), signedKr(vin[i] - vout[i]), num(counts[i])];
             });
-            table($('flow-table'), [state.year === 'all' ? 'År' : 'Månad', 'Intäkter', 'Kostnader', 'Netto', 'Antal'], rows);
+            K.table($('flow-table'), [state.year === 'all' ? 'År' : 'Månad', 'Intäkter', 'Kostnader', 'Netto', 'Antal'], rows);
         }
 
-        function legend(box, items, kind) {
-            clear(box);
-            if (items.length < 2) return;
-            items.forEach(function (it) {
-                box.appendChild(h('span', { class: 'legend-item' }, [
-                    h('span', { class: kind === 'line' ? 'legend-line' : 'swatch', style: 'background:' + it.color }), it.name
-                ]));
-            });
-        }
-
-        function table(box, head, rows) {
-            clear(box);
-            box.appendChild(h('table', { class: 'viz-table' }, [
-                h('thead', {}, [h('tr', {}, head.map(function (c) { return h('th', { text: c }); }))]),
-                h('tbody', {}, rows.map(function (r) { return h('tr', {}, r.map(function (c) { return h('td', { text: c }); })); }))
-            ]));
-        }
-
-        function niceScale(min, max, count) {
-            if (max <= min) max = min + 1;
-            var raw = (max - min) / count;
-            var mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
-            var n = raw / mag;
-            var step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
-            var lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
-            var ticks = [];
-            for (var v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v * 100) / 100);
-            return { lo: lo, hi: hi, ticks: ticks };
-        }
-
-        /** Column with a 4px rounded data end, square at the baseline. */
-        function barPath(x, y, w, hgt) {
-            var r = Math.min(4, w / 2, hgt);
-            return 'M' + x + ',' + (y + hgt) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y +
-                'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + hgt) + 'Z';
-        }
-
-        function makeTip(wrap) {
-            var tip = h('div', { class: 'viz-tooltip', role: 'status' });
-            tip.hidden = true;
-            wrap.appendChild(tip);
-            return tip;
-        }
-        function showTip(tip, wrap, x, y, title, rows) {
-            clear(tip);
-            tip.appendChild(h('div', { class: 'tt-title', text: title }));
-            rows.forEach(function (r) {
-                tip.appendChild(h('div', { class: 'tt-row' }, [
-                    h('span', { class: 'tt-key' + (r.color ? '' : ' none'), style: r.color ? 'background:' + r.color : null }),
-                    h('strong', { text: r.value }),
-                    h('span', { class: 'tt-label', text: r.label })
-                ]));
-            });
-            tip.hidden = false;
-            var left = x + 14;
-            if (left + tip.offsetWidth > wrap.clientWidth) left = x - 14 - tip.offsetWidth;
-            tip.style.left = Math.max(0, left) + 'px';
-            tip.style.top = Math.max(0, y - tip.offsetHeight / 2) + 'px';
-        }
-
-        function columnChart(wrap, cfg) {
-            clear(wrap);
-            var W = Math.max(wrap.clientWidth, 280), H = 270, m = { t: 12, r: 6, b: 28, l: 56 };
-            var pw = W - m.l - m.r, ph = H - m.t - m.b, n = cfg.labels.length;
-            var max = 0;
-            cfg.series.forEach(function (sr) { sr.values.forEach(function (v) { if (v > max) max = v; }); });
-            var sc = niceScale(0, max || 1, 4);
-            var y = function (v) { return m.t + ph - (v - sc.lo) / (sc.hi - sc.lo) * ph; };
-            var root = s('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': $('flow-title').textContent });
-
-            sc.ticks.forEach(function (t) {
-                root.appendChild(s('line', { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: t === 0 ? AXIS : GRID, 'stroke-width': 1, 'shape-rendering': 'crispEdges' }));
-                root.appendChild(s('text', { x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end', class: 'tick', text: compact(t) }));
-            });
-
-            var band = pw / n, ns = cfg.series.length;
-            var bw = Math.max(2, Math.min(24, (band - 10 - 2 * (ns - 1)) / ns));
-            var groupW = bw * ns + 2 * (ns - 1);
-            var labelEvery = band < 30 ? 2 : 1;
-            var tip;
-
-            for (var i = 0; i < n; i++) {
-                (function (i) {
-                    var cx = m.l + band * i + band / 2, x0 = cx - groupW / 2;
-                    var g = s('g', { opacity: cfg.emphasis >= 0 && cfg.emphasis !== i ? 0.3 : 1 });
-                    cfg.series.forEach(function (sr, k) {
-                        var v = sr.values[i] || 0;
-                        if (v <= 0) return;
-                        g.appendChild(s('path', { d: barPath(x0 + k * (bw + 2), y(v), bw, y(0) - y(v)), fill: sr.color }));
-                    });
-                    root.appendChild(g);
-                    if (i % labelEvery === 0) {
-                        root.appendChild(s('text', { x: cx, y: H - 8, 'text-anchor': 'middle', class: 'tick', text: cfg.labels[i] + (cfg.flags[i] ? '*' : '') }));
-                    }
-                    var rows = function () {
-                        return cfg.series.map(function (sr) { return { color: sr.color, value: kr(sr.values[i] || 0), label: sr.name.toLowerCase() }; })
-                            .concat(cfg.extra(i));
-                    };
-                    var label = cfg.title(i) + ': ' + rows().map(function (r) { return r.label + ' ' + r.value; }).join(', ');
-                    var hit = s('rect', { x: m.l + band * i, y: m.t, width: band, height: ph, fill: 'transparent', class: 'hit', tabindex: 0, 'aria-label': label });
-                    var show = function () { showTip(tip, wrap, Math.min(cx + band / 2, W - 10), m.t + ph / 3, cfg.title(i), rows()); };
-                    hit.addEventListener('pointerenter', show);
-                    hit.addEventListener('focus', show);
-                    hit.addEventListener('pointerleave', function () { tip.hidden = true; });
-                    hit.addEventListener('blur', function () { tip.hidden = true; });
-                    hit.addEventListener('click', function () { cfg.onSelect(i); });
-                    hit.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cfg.onSelect(i); } });
-                    root.appendChild(hit);
-                })(i);
-            }
-            wrap.appendChild(root);
-            tip = makeTip(wrap);
+        /** Click on a column: a year opens its months, a month toggles the month filter. */
+        function selectColumn(keys, counts) {
+            return function (i) {
+                if (state.year === 'all') { state.year = keys[i]; state.month = 'all'; }
+                else if (counts[i]) { state.month = state.month === pad2(i + 1) ? 'all' : pad2(i + 1); }
+                fillYearMonth();
+                renderAll();
+            };
         }
 
         // ── Ranked lists ─────────────────────────────────────────
-        function barList(box, items, color, opts) {
-            clear(box);
-            if (!items.length) { box.appendChild(h('div', { class: 'bl-empty', text: 'Inget under den här perioden.' })); return; }
-            var total = items.reduce(function (a, it) { return a + it.value; }, 0);
-            var max = items[0].value || 1;
-            var limit = opts.limit || 8;
-            var expanded = box.getAttribute('data-expanded') === '1';
-            items.slice(0, expanded ? opts.max || items.length : limit).forEach(function (it) {
-                box.appendChild(h('div', {}, [
-                    h('div', { class: 'bl-head' }, [h('span', { class: 'bl-name', title: it.name, text: it.name }), h('span', { class: 'bl-val', text: kr(it.value) })]),
-                    h('div', { class: 'bl-track' }, [h('div', { class: 'bl-bar', style: 'width:' + Math.max(0.5, it.value / max * 100) + '%;background:' + color })]),
-                    h('div', { class: 'bl-sub', text: (total ? NF0.format(it.value / total * 100) + ' %' : '') + ' · ' + txCount(it.n) })
-                ]));
+        function moneyList(box, items, color, opts) {
+            K.barList(box, items, color, {
+                limit: opts.limit, max: opts.max, fmt: kr,
+                sub: function (it, total) { return (total ? pct(it.value / total * 100) : '') + ' · ' + txCount(it.n); }
             });
-            var hiddenCount = Math.min(items.length, opts.max || items.length) - limit;
-            if (hiddenCount > 0) {
-                box.appendChild(h('button', {
-                    type: 'button', class: 'table-toggle', text: expanded ? 'Visa färre' : 'Visa ' + hiddenCount + ' till',
-                    onclick: function () { box.setAttribute('data-expanded', expanded ? '0' : '1'); barList(box, items, color, opts); }
-                }));
-            }
         }
 
         function renderCategories() {
@@ -1147,7 +987,16 @@
                     });
                 });
                 var items = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.value - a.value; });
-                barList($(dir === 'in' ? 'cat-in' : 'cat-out'), items, dir === 'in' ? COLOR_IN : COLOR_OUT, { limit: 8 });
+                moneyList($(dir === 'in' ? 'cat-in' : 'cat-out'), items, dir === 'in' ? COLOR_IN : COLOR_OUT, { limit: 8 });
+
+                // Point to the settings when "other" holds money
+                var other = map[OTHER_CATS[dir === 'in' ? 0 : 1]];
+                var foot = clear($(dir === 'in' ? 'cat-in-foot' : 'cat-out-foot'));
+                foot.hidden = !other;
+                if (other) {
+                    foot.appendChild(document.createTextNode(OTHER_CATS[dir === 'in' ? 0 : 1] + ' saknar regel. '));
+                    foot.appendChild(h('button', { type: 'button', class: 'link-btn', text: 'Sortera dem i Inställningar', onclick: function () { go('categories'); } }));
+                }
             });
         }
 
@@ -1168,8 +1017,204 @@
                     });
                 });
                 var items = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.value - a.value; });
-                barList($(dir === 'in' ? 'cp-in' : 'cp-out'), items, dir === 'in' ? COLOR_IN : COLOR_OUT, { limit: 10, max: 30 });
+                moneyList($(dir === 'in' ? 'cp-in' : 'cp-out'), items, dir === 'in' ? COLOR_IN : COLOR_OUT, { limit: 10, max: 30 });
             });
+        }
+
+        // ── Swish donors: KPIs + new/returning per month or year ─
+        function swishScope() {
+            var sw = state.stats.swish || {};
+            return sw[state.acc === 'all' ? 'all' : state.acc] || { donors: 0, m: {}, y: {} };
+        }
+
+        function renderSwish() {
+            var sc = swishScope();
+            var labels = [], keys = [], vNew = [], vRet = [], rowsOf = [], flags = [];
+            if (state.year === 'all') {
+                Object.keys(sc.y).sort().forEach(function (y) {
+                    var r = sc.y[y];
+                    labels.push(y); keys.push(y); rowsOf.push(r); vNew.push(r[1]); vRet.push(r[0] - r[1]); flags.push(yearIncomplete(y));
+                });
+            } else {
+                for (var m = 1; m <= 12; m++) {
+                    var ym = state.year + '-' + pad2(m), r = sc.m[ym] || [0, 0, 0, 0, 0, 0];
+                    labels.push(MONTHS[m - 1]); keys.push(ym); rowsOf.push(r); vNew.push(r[1]); vRet.push(r[0] - r[1]);
+                    flags.push(!!sc.m[ym] && monthIncomplete(ym));
+                }
+            }
+            $('swish-title').lastChild.textContent = state.year === 'all' ? 'Swish-givare per år' : 'Swish-givare per månad ' + state.year;
+
+            // KPIs for the selected period
+            var box = clear($('swish-kpis'));
+            if (state.year === 'all') {
+                var n = 0, sum = 0, nx = 0;
+                Object.keys(sc.y).forEach(function (y) { n += sc.y[y][3]; sum += sc.y[y][2]; nx += sc.y[y][4]; });
+                box.appendChild(K.kpi('Givare totalt', num(sc.donors), 'olika nummer som swishat'));
+                box.appendChild(K.kpi('Swishar', num(n), nx ? num(nx) + ' till utan nummer' : 'med nummer'));
+                box.appendChild(K.kpi('Totalt via Swish', kr(sum), 'från givare med nummer'));
+                box.appendChild(K.kpi('Snitt per givare', sc.donors ? kr(sum / sc.donors) : '–', 'under hela perioden'));
+            } else {
+                var cur = state.month !== 'all' ? sc.m[state.year + '-' + state.month] : sc.y[state.year];
+                var prev = state.month !== 'all' ? sc.m[(+state.year - 1) + '-' + state.month] : sc.y[String(+state.year - 1)];
+                cur = cur || [0, 0, 0, 0, 0, 0];
+                var dG = prev ? delta(cur[0], prev[0], true, prevPeriodLabel()) : [null, ''];
+                box.appendChild(K.kpi('Givare', num(cur[0]), dG[0] || 'olika nummer under perioden', dG[1]));
+                box.appendChild(K.kpi('Nya givare', num(cur[1]), cur[0] ? pct(cur[1] / cur[0] * 100) + ' av givarna, första swishen' : 'första swishen någonsin', '', COLOR_NEW));
+                box.appendChild(K.kpi('Återkommande', num(cur[0] - cur[1]), 'har swishat förut', '', COLOR_RETURNING));
+                box.appendChild(K.kpi('Snitt per givare', cur[0] ? kr(cur[2] / cur[0]) : '–', num(cur[3]) + ' swishar, ' + kr(cur[2])));
+            }
+
+            var series = [{ name: 'Återkommande', color: COLOR_RETURNING, values: vRet }, { name: 'Nya givare', color: COLOR_NEW, values: vNew }];
+            K.legend($('swish-legend'), series, 'rect');
+            var wrap = $('swish-chart');
+            if (!labels.length) {
+                clear(wrap).appendChild(h('div', { class: 'bl-empty', text: 'Inga swishar med nummer i bankdatan än.' }));
+            } else {
+                K.columnChart(wrap, {
+                    labels: labels, flags: flags, stacked: true, height: 230, ariaLabel: $('swish-title').textContent,
+                    emphasis: state.year !== 'all' && state.month !== 'all' ? +state.month - 1 : -1,
+                    series: series,
+                    title: function (i) { return state.year === 'all' ? keys[i] : ymLabel(keys[i]); },
+                    extra: function (i) {
+                        var r = rowsOf[i];
+                        var out = [{ label: 'givare', value: num(r[0]) }, { label: 'via Swish', value: kr(r[2]) }];
+                        if (r[0]) out.push({ label: 'snitt per givare', value: kr(r[2] / r[0]) });
+                        if (flags[i]) out.push({ label: 'vissa dagar saknas', value: '⚠' });
+                        return out;
+                    },
+                    onSelect: selectColumn(keys, rowsOf.map(function (r) { return r[0] + r[4]; }))
+                });
+            }
+            var nx = 0, sumx = 0;
+            rowsOf.forEach(function (r) { nx += r[4]; sumx += r[5]; });
+            $('swish-foot').textContent = (flags.some(Boolean) ? '* vissa dagar saknas i bankdatan. ' : '') +
+                (nx ? num(nx) + ' swishar (' + kr(sumx) + ') saknar nummer i bankfilen och räknas inte som givare. ' : '') +
+                (state.year === 'all' ? 'Klicka på ett år för att se dess månader.' : 'Klicka på en månad för att välja den.');
+
+            K.table($('swish-table'), [state.year === 'all' ? 'År' : 'Månad', 'Givare', 'Nya', 'Återkommande', 'Swishar', 'Summa'],
+                rowsOf.map(function (r, i) {
+                    return [state.year === 'all' ? keys[i] : ymLabel(keys[i]) + (flags[i] ? ' *' : ''), num(r[0]), num(r[1]), num(r[0] - r[1]), num(r[3]), kr(r[2])];
+                }));
+        }
+
+        // ── Swish donors: the full list (from the Swish-givare tab) ─
+        function loadDonors() {
+            var btn = $('donor-load-btn');
+            btn.disabled = true;
+            feedback('donor-feedback', 'Hämtar listan…', 'info');
+            return api('bank-donors').then(function (res) {
+                btn.disabled = false;
+                if (!res.success) throw new Error(res.error || 'Listan kunde inte läsas.');
+                state.donors = res;
+                state.donorShown = DONOR_PAGE;
+                feedback('donor-feedback', res.warning || '', res.warning ? 'error' : 'info');
+                renderDonors();
+            }).catch(function (err) {
+                btn.disabled = false;
+                feedback('donor-feedback', (err && err.message) || 'Anslutningsfel. Försök igen.', 'error');
+            });
+        }
+
+        function phoneDigits(s) { return String(s || '').replace(/\D/g, ''); }
+
+        function renderDonors() {
+            var link = $('donor-tab-link');
+            var tabUrl = (state.donors && state.donors.tabUrl) || (state.stats && state.stats.donorTabUrl) || '';
+            link.hidden = !tabUrl;
+            if (tabUrl) link.href = tabUrl;
+            $('donor-start').hidden = !!state.donors;
+            $('donor-ui').hidden = !state.donors;
+            if (!state.donors) return;
+
+            var d = state.donors;
+            var yi = state.year !== 'all' ? d.years.indexOf(state.year) : -1;
+
+            // Sort options follow the year filter
+            var sortSel = $('donor-sort');
+            var keep = sortSel.value || 'sum';
+            clear(sortSel);
+            [['sum', 'Störst totalt'], yi >= 0 ? ['year', 'Störst ' + state.year] : null, ['last', 'Senast swishat'], ['n', 'Flest swishar'], ['first', 'Nyast givare']]
+                .forEach(function (o) { if (o) sortSel.appendChild(h('option', { value: o[0], text: o[1] })); });
+            sortSel.value = keep === 'year' && yi < 0 ? 'sum' : keep;
+            $('donor-only-wrap').hidden = yi < 0;
+            $('donor-only-text').textContent = 'Bara de som swishat ' + state.year;
+
+            var q = $('donor-search').value.trim().toLowerCase();
+            var qd = phoneDigits(q);
+            var list = d.donors.filter(function (x) {
+                if (yi >= 0 && $('donor-only').checked && !(x.years[yi] > 0)) return false;
+                if (!q) return true;
+                return (qd.length >= 3 && phoneDigits(x.phone).indexOf(qd) >= 0) ||
+                    x.name.toLowerCase().indexOf(q) >= 0 || x.note.toLowerCase().indexOf(q) >= 0;
+            });
+            var key = sortSel.value;
+            list.sort(function (a, b) {
+                if (key === 'year') return (b.years[yi] || 0) - (a.years[yi] || 0);
+                if (key === 'last') return b.last.localeCompare(a.last);
+                if (key === 'first') return b.first.localeCompare(a.first);
+                if (key === 'n') return b.n - a.n;
+                return b.sum - a.sum;
+            });
+
+            var total = list.reduce(function (a, x) { return a + (yi >= 0 && key === 'year' ? (x.years[yi] || 0) : x.sum); }, 0);
+            $('donor-meta').textContent = num(list.length) + (list.length === 1 ? ' givare' : ' givare') +
+                (q || (yi >= 0 && $('donor-only').checked) ? ' av ' + num(d.donors.length) : '') +
+                ' · ' + kr(total) + (key === 'year' ? ' under ' + state.year : ' totalt') + ' · alla konton';
+
+            var box = clear($('donor-list'));
+            list.slice(0, state.donorShown).forEach(function (x) { box.appendChild(donorRow(x, yi)); });
+            if (!list.length) box.appendChild(h('div', { class: 'bl-empty', text: q ? 'Ingen givare matchar sökningen.' : 'Inga givare.' }));
+            var more = $('donor-more');
+            var rest = list.length - state.donorShown;
+            more.hidden = rest <= 0;
+            more.textContent = 'Visa ' + Math.min(rest, DONOR_PAGE) + ' till (' + num(rest) + ' kvar)';
+        }
+
+        function donorRow(x, yi) {
+            var row = h('div', { class: 'donor-row' });
+            var nameBox = h('div', { class: 'donor-name' });
+            if (x.name) nameBox.appendChild(h('div', { class: 'nm', text: x.name }));
+            if (x.note) nameBox.appendChild(h('div', { class: 'nt', text: x.note }));
+            nameBox.appendChild(h('button', {
+                type: 'button', class: 'link-btn add', text: x.name || x.note ? 'Ändra' : '+ Lägg till namn',
+                'aria-label': (x.name || x.note ? 'Ändra namn för ' : 'Lägg till namn för ') + x.phone,
+                onclick: function () { openDonorForm(row, x); }
+            }));
+            row.appendChild(h('div', {}, [
+                h('div', { class: 'donor-phone', text: x.phone }),
+                x.accounts ? h('div', { class: 'donor-acc', text: x.accounts }) : null
+            ]));
+            row.appendChild(nameBox);
+            var yearLine = yi >= 0 && x.years[yi] ? state.year + ': ' + kr(x.years[yi]) + ' · ' : '';
+            row.appendChild(h('div', { class: 'donor-num' }, [
+                h('strong', { text: kr(x.sum) }),
+                h('div', { text: yearLine + num(x.n) + (x.n === 1 ? ' swish' : ' swishar') }),
+                x.last ? h('div', { text: 'senast ' + dateLabel(x.last) }) : null
+            ]));
+            return row;
+        }
+
+        function openDonorForm(row, x) {
+            if (row.querySelector('.donor-form')) return;
+            var nIn = h('input', { class: 'dash-input', value: x.name, maxlength: '80', placeholder: 'Namn', 'aria-label': 'Namn för ' + x.phone });
+            var tIn = h('input', { class: 'dash-input', value: x.note, maxlength: '300', placeholder: 'Anteckning (valfri)', 'aria-label': 'Anteckning för ' + x.phone });
+            var form;
+            var save = h('button', {
+                type: 'button', class: 'admin-submit-btn small-btn', text: 'Spara',
+                onclick: function () {
+                    save.disabled = true;
+                    api('bank-donor', { phone: x.phone, name: nIn.value.trim(), note: tIn.value.trim() }).then(function (res) {
+                        if (!res.success) { save.disabled = false; feedback('donor-feedback', res.error || 'Kunde inte spara.', 'error'); return; }
+                        x.name = res.name; x.note = res.note;
+                        feedback('donor-feedback', 'Sparat för ' + x.phone + '. Namnet syns i statistiken nästa gång den räknas om.', 'success');
+                        row.parentNode.replaceChild(donorRow(x, state.year !== 'all' ? state.donors.years.indexOf(state.year) : -1), row);
+                    }).catch(function () { save.disabled = false; feedback('donor-feedback', 'Anslutningsfel. Försök igen.', 'error'); });
+                }
+            });
+            var cancel = h('button', { type: 'button', class: 'admin-secondary-btn small-btn', text: 'Avbryt', onclick: function () { form.remove(); } });
+            form = h('div', { class: 'donor-form' }, [nIn, tIn, save, cancel]);
+            row.appendChild(form);
+            nIn.focus();
         }
 
         // ── Line chart: balance ──────────────────────────────────
@@ -1185,7 +1230,7 @@
                 if (inRange.length) series.push({ id: id, name: (accountById(id) || {}).name || accName(id), color: accountColor(id), points: inRange });
             });
             $('bal-title').textContent = 'Saldo över tid' + (series.length === 1 ? ' — ' + accName(series[0].id) : '');
-            legend($('bal-legend'), series, 'line');
+            K.legend($('bal-legend'), series, 'line');
             var wrap = $('bal-chart');
             if (!series.length) {
                 clear(wrap).appendChild(h('div', { class: 'bl-empty', text: 'Inga saldon under den här perioden.' }));
@@ -1194,7 +1239,7 @@
             }
             var start = series.reduce(function (a, sr) { return sr.points[0][0] < a ? sr.points[0][0] : a; }, '9999');
             var end = series.reduce(function (a, sr) { var l = sr.points[sr.points.length - 1][0]; return l > a ? l : a; }, '0000');
-            lineChart(wrap, { series: series, start: start, end: end });
+            K.lineChart(wrap, { series: series, start: start, end: end, fmt: kr, ariaLabel: $('bal-title').textContent });
 
             // Table: balance at the end of each month (or each day in a month view)
             var keys = {};
@@ -1207,119 +1252,12 @@
                     return v === null ? '–' : kr(v);
                 }));
             });
-            table($('bal-table'), [state.month !== 'all' ? 'Dag' : 'Månadens slut'].concat(series.map(function (sr) { return sr.name; })), rows);
+            K.table($('bal-table'), [state.month !== 'all' ? 'Dag' : 'Månadens slut'].concat(series.map(function (sr) { return sr.name; })), rows);
         }
 
-        function lineChart(wrap, cfg) {
-            clear(wrap);
-            var W = Math.max(wrap.clientWidth, 280), H = 270, m = { t: 14, r: 12, b: 28, l: 64 };
-            var ph = H - m.t - m.b;
-            var t0 = dayMs(cfg.start), t1 = Math.max(dayMs(cfg.end), t0 + 86400000);
-            var min = Infinity, max = -Infinity;
-            cfg.series.forEach(function (sr) { sr.points.forEach(function (p) { if (p[1] < min) min = p[1]; if (p[1] > max) max = p[1]; }); });
-            var sc = niceScale(Math.min(0, min), Math.max(max, 1), 4);
-            var y = function (v) { return m.t + ph - (v - sc.lo) / (sc.hi - sc.lo) * ph; };
-
-            // Direct labels at the line ends when there is room for each (else the legend carries the names)
-            var ends = cfg.series.map(function (sr) { return { sr: sr, y: y(sr.points[sr.points.length - 1][1]) }; }).sort(function (a, b) { return a.y - b.y; });
-            var endLabels = cfg.series.length > 1 && cfg.series.length <= 3 && ends.every(function (e, i) { return i === 0 || e.y - ends[i - 1].y >= 16; });
-            if (endLabels) m.r = 12 + Math.min(120, 8 + Math.max.apply(null, cfg.series.map(function (sr) { return sr.name.length * 7; })));
-            var pw = W - m.l - m.r;
-            var x = function (ms) { return m.l + (ms - t0) / (t1 - t0) * pw; };
-
-            var root = s('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': $('bal-title').textContent });
-            sc.ticks.forEach(function (t) {
-                root.appendChild(s('line', { x1: m.l, x2: m.l + pw, y1: y(t), y2: y(t), stroke: t === 0 ? AXIS : GRID, 'stroke-width': 1, 'shape-rendering': 'crispEdges' }));
-                root.appendChild(s('text', { x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end', class: 'tick', text: compact(t) }));
-            });
-
-            // x ticks at month starts (days in a month view)
-            var spanDays = (t1 - t0) / 86400000;
-            var ticks = [];
-            if (spanDays <= 45) {
-                var stepD = spanDays <= 16 ? 2 : 7;
-                for (var d = t0; d <= t1; d += stepD * 86400000) ticks.push([d, String(new Date(d).getUTCDate())]);
-            } else {
-                var sd = new Date(t0), mm = sd.getUTCMonth() + (sd.getUTCDate() > 1 ? 1 : 0), yy = sd.getUTCFullYear();
-                var months = [];
-                for (var tms = Date.UTC(yy, mm, 1); tms <= t1; tms = Date.UTC(new Date(tms).getUTCFullYear(), new Date(tms).getUTCMonth() + 1, 1)) months.push(tms);
-                var every = Math.max(1, Math.ceil(months.length / Math.max(2, Math.floor(pw / 70))));
-                months.forEach(function (tm, i) {
-                    if (i % every) return;
-                    var dd = new Date(tm);
-                    ticks.push([tm, MONTHS[dd.getUTCMonth()] + (dd.getUTCMonth() === 0 || i === 0 ? ' ' + dd.getUTCFullYear() : '')]);
-                });
-            }
-            ticks.forEach(function (tk) {
-                root.appendChild(s('text', { x: x(tk[0]), y: H - 8, 'text-anchor': 'middle', class: 'tick', text: tk[1] }));
-            });
-
-            // Step lines: the balance holds until the next transaction
-            cfg.series.forEach(function (sr) {
-                var d = '';
-                sr.points.forEach(function (p, i) {
-                    var px = x(dayMs(p[0])), py = y(p[1]);
-                    d += i === 0 ? 'M' + px + ',' + py : 'H' + px + 'V' + py;
-                });
-                root.appendChild(s('path', { d: d, fill: 'none', stroke: sr.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
-                var last = sr.points[sr.points.length - 1];
-                root.appendChild(s('circle', { cx: x(dayMs(last[0])), cy: y(last[1]), r: 4, fill: sr.color, stroke: '#fff', 'stroke-width': 2 }));
-                if (endLabels) {
-                    root.appendChild(s('text', { x: x(dayMs(last[0])) + 9, y: y(last[1]) + 4, class: 'end-label', text: sr.name }));
-                }
-            });
-
-            // Crosshair: snaps to the nearest day that has a balance; arrow keys step through them
-            var dates = {};
-            cfg.series.forEach(function (sr) { sr.points.forEach(function (p) { dates[p[0]] = true; }); });
-            dates = Object.keys(dates).sort();
-            var cross = s('line', { y1: m.t, y2: m.t + ph, stroke: AXIS, 'stroke-width': 1, visibility: 'hidden' });
-            root.appendChild(cross);
-            var dots = cfg.series.map(function (sr) {
-                var c = s('circle', { r: 4, fill: sr.color, stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' });
-                root.appendChild(c);
-                return c;
-            });
-            var overlay = s('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent', class: 'overlay', tabindex: 0, 'aria-label': 'Saldo per dag. Använd piltangenterna.' });
-            root.appendChild(overlay);
-            var tip, cur = dates.length - 1;
-            var valueAt = function (sr, iso) { var v = null; sr.points.forEach(function (p) { if (p[0] <= iso) v = p[1]; }); return v; };
-            var show = function (i) {
-                cur = Math.max(0, Math.min(dates.length - 1, i));
-                var iso = dates[cur], px = x(dayMs(iso));
-                cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', 'visible');
-                var rows = [];
-                cfg.series.forEach(function (sr, k) {
-                    var v = valueAt(sr, iso);
-                    if (v === null) { dots[k].setAttribute('visibility', 'hidden'); return; }
-                    dots[k].setAttribute('cx', px); dots[k].setAttribute('cy', y(v)); dots[k].setAttribute('visibility', 'visible');
-                    rows.push({ color: sr.color, value: kr(v), label: sr.name });
-                });
-                showTip(tip, wrap, px, m.t + ph / 3, dateLabel(iso), rows);
-            };
-            var hide = function () { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dots.forEach(function (c) { c.setAttribute('visibility', 'hidden'); }); };
-            overlay.addEventListener('pointermove', function (e) {
-                var rect = root.getBoundingClientRect();
-                var ms = t0 + (e.clientX - rect.left - m.l) / pw * (t1 - t0);
-                var best = 0, bestD = Infinity;
-                for (var i = 0; i < dates.length; i++) {
-                    var dd = Math.abs(dayMs(dates[i]) - ms);
-                    if (dd < bestD) { bestD = dd; best = i; }
-                }
-                show(best);
-            });
-            overlay.addEventListener('pointerleave', hide);
-            overlay.addEventListener('focus', function () { show(cur); });
-            overlay.addEventListener('blur', hide);
-            overlay.addEventListener('keydown', function (e) {
-                if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); }
-                if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1); }
-            });
-            wrap.appendChild(root);
-            tip = makeTip(wrap);
-        }
-
-        // ── Uncategorized + rules ────────────────────────────────
+        // ═════════════════════════════════════════════════════════
+        // Settings: uncategorized + rules, accounts + uploads
+        // ═════════════════════════════════════════════════════════
         function categoryNames() {
             var names = {};
             state.rules.forEach(function (r) { if (r[2]) names[r[2]] = true; });
@@ -1329,6 +1267,9 @@
         function renderUncategorized() {
             var box = clear($('unc-list'));
             var list = state.stats.uncategorized || [];
+            $('unc-count').hidden = !list.length;
+            $('unc-count').textContent = list.length >= 40 ? '40+' : String(list.length);
+            $('settings-dot').hidden = !list.length;
             if (!list.length) { box.appendChild(h('div', { class: 'bl-empty', text: 'Allt är kategoriserat.' })); return; }
             list.forEach(function (u) {
                 var row = h('div', { class: 'unc-row' }, [
@@ -1347,11 +1288,11 @@
         function openRuleForm(row, u) {
             if (row.querySelector('.unc-form')) return;
             var pattern = u.name.toLowerCase().replace(/\d+/g, ' ').replace(/\s+/g, ' ').trim() || u.type.toLowerCase();
-            var pIn = h('input', { class: 'bank-input', value: pattern, 'aria-label': 'Om texten innehåller' });
-            var dSel = h('select', { class: 'bank-select', 'aria-label': 'Riktning' }, [
+            var pIn = h('input', { class: 'dash-input', value: pattern, 'aria-label': 'Om texten innehåller' });
+            var dSel = h('select', { class: 'dash-select', 'aria-label': 'Riktning' }, [
                 h('option', { value: u.dir, text: u.dir === 'in' ? 'Bara in' : 'Bara ut' }), h('option', { value: '', text: 'In och ut' })
             ]);
-            var cIn = h('input', { class: 'bank-input', list: 'cat-names', placeholder: 'Kategori, t.ex. Hyra', 'aria-label': 'Kategori' });
+            var cIn = h('input', { class: 'dash-input', list: 'cat-names', placeholder: 'Kategori, t.ex. Hyra', 'aria-label': 'Kategori' });
             var save = h('button', {
                 type: 'button', class: 'admin-submit-btn small-btn', text: 'Spara',
                 onclick: function () {
@@ -1377,15 +1318,15 @@
                 };
                 body.appendChild(h('tr', {}, [
                     h('td', { class: 'num', text: String(i + 1) }),
-                    h('td', {}, [h('input', { class: 'bank-input', value: r[0], 'aria-label': 'Regel ' + (i + 1) + ': om texten innehåller', oninput: function (e) { r[0] = e.target.value; } })]),
+                    h('td', {}, [h('input', { class: 'dash-input', value: r[0], 'aria-label': 'Regel ' + (i + 1) + ': om texten innehåller', oninput: function (e) { r[0] = e.target.value; } })]),
                     h('td', {}, [(function () {
-                        var sel = h('select', { class: 'bank-select', 'aria-label': 'Regel ' + (i + 1) + ': riktning', onchange: function (e) { r[1] = e.target.value; } }, [
+                        var sel = h('select', { class: 'dash-select', 'aria-label': 'Regel ' + (i + 1) + ': riktning', onchange: function (e) { r[1] = e.target.value; } }, [
                             h('option', { value: '', text: 'In och ut' }), h('option', { value: 'in', text: 'In' }), h('option', { value: 'ut', text: 'Ut' })
                         ]);
                         sel.value = r[1] || '';
                         return sel;
                     })()]),
-                    h('td', {}, [h('input', { class: 'bank-input', value: r[2], list: 'cat-names', 'aria-label': 'Regel ' + (i + 1) + ': kategori', oninput: function (e) { r[2] = e.target.value; } })]),
+                    h('td', {}, [h('input', { class: 'dash-input', value: r[2], list: 'cat-names', 'aria-label': 'Regel ' + (i + 1) + ': kategori', oninput: function (e) { r[2] = e.target.value; } })]),
                     h('td', { class: 'acts' }, [
                         h('button', { type: 'button', class: 'icon-btn', title: 'Flytta upp', 'aria-label': 'Flytta upp', onclick: function () { move(i - 1); } }, [h('i', { class: 'fas fa-arrow-up' })]),
                         h('button', { type: 'button', class: 'icon-btn', title: 'Flytta ned', 'aria-label': 'Flytta ned', onclick: function () { move(i + 1); } }, [h('i', { class: 'fas fa-arrow-down' })]),
@@ -1407,16 +1348,15 @@
             }).catch(function () { btn.disabled = false; feedback('rules-feedback', 'Anslutningsfel. Försök igen.', 'error'); });
         }
 
-        // ── Accounts + uploads ───────────────────────────────────
         function renderAccounts() {
             var box = clear($('acc-list'));
             accounts().forEach(function (a) {
                 var gaps = gapsOf(a.coverage || []);
                 box.appendChild(h('div', { class: 'acc-row' }, [
                     h('span', { class: 'swatch', style: 'background:' + accountColor(a.id) }),
-                    h('input', { class: 'bank-input', value: a.name, maxlength: '40', 'data-id': a.id, list: 'acc-name-suggestions', 'aria-label': 'Namn på konto …' + a.id.slice(-4) }),
+                    h('input', { class: 'dash-input', value: a.name, maxlength: '40', 'data-id': a.id, list: 'acc-name-suggestions', 'aria-label': 'Namn på konto …' + a.id.slice(-4) }),
                     h('div', {}, [
-                        h('div', { class: 'acc-facts', text: '…' + a.id.slice(-4) + (a.product ? ' · ' + a.product : '') + ' · ' + num(a.rows) + ' transaktioner' +
+                        h('div', { class: 'acc-facts', text: '…' + a.id.slice(-4) + (a.product ? ' · ' + a.product : '') + ' · ' + txCount(a.rows) +
                             (a.first ? ' · ' + a.first + ' – ' + a.last : '') }),
                         gaps.length ? h('div', { class: 'acc-gaps', text: 'Saknas: ' + gaps.join(', ') }) : null
                     ])
@@ -1435,6 +1375,7 @@
             api('bank-accounts', { accounts: JSON.stringify(list) }).then(function (res) {
                 if (!res.success) { feedback('acc-feedback', res.error || 'Kunde inte spara.', 'error'); return; }
                 feedback('acc-feedback', 'Namnen är sparade.', 'success');
+                state.donors = null;   // account names appear in the donor list
                 return loadMeta().then(function () { return loadStats(false); });
             }).catch(function () { feedback('acc-feedback', 'Anslutningsfel. Försök igen.', 'error'); });
         }
@@ -1476,18 +1417,19 @@
                 if (!res.success) throw new Error(res.error || 'Statistiken kunde inte läsas.');
                 state.stats = res;
                 state.rules = (res.rules || []).map(function (r) { return r.slice(); });
-                feedback('bank-stats-feedback', '');
+                feedback('bank-stats-feedback', res.donorWarning || '', res.donorWarning ? 'error' : 'info');
                 var empty = res.empty || !res.accounts || !res.accounts.length;
                 $('bank-empty').hidden = !empty;
                 $('bank-stats').hidden = empty;
+                renderRules();
                 if (empty) return;
                 setupFilters();
-                renderAll();
                 renderUncategorized();
-                renderRules();
                 renderAccounts();
                 renderUploads();
                 renderQueue();
+                // Charts need a visible box for their width; applyRoute redraws them on the way back
+                if (state.view === 'dash') renderAll(); else { renderCoverage(); renderKpis(); renderCategories(); renderCounterparties(); renderDonors(); }
             }).catch(function (err) {
                 feedback('bank-stats-feedback', (err && err.message) || 'Anslutningsfel. Ladda om sidan.', 'error');
             }).then(function () {
@@ -1512,13 +1454,41 @@
                 if (state.importing) return;
                 state.queue = [];
                 feedback('bank-upload-feedback', '');
+                $('upload-done').hidden = true;
                 renderQueue();
             });
 
+            // Views
+            $('settings-btn').addEventListener('click', function () { go(state.view === 'settings' ? 'dash' : state.tab); });
+            $('settings-back').addEventListener('click', function () { go('dash'); });
+            $('logout-btn').addEventListener('click', K.logout);
+            document.querySelectorAll('.tab[data-tab]').forEach(function (t) {
+                t.addEventListener('click', function () { go(t.getAttribute('data-tab')); });
+            });
+            document.querySelectorAll('[data-goto]').forEach(function (b) {
+                b.addEventListener('click', function () { go(b.getAttribute('data-goto')); });
+            });
+            window.addEventListener('hashchange', applyRoute);
+            window.addEventListener('popstate', applyRoute);
+
+            // Filters
             $('f-account').addEventListener('change', function (e) { state.acc = e.target.value; fillYearMonth(); renderAll(); });
             $('f-year').addEventListener('change', function (e) { state.year = e.target.value; state.month = 'all'; fillYearMonth(); renderAll(); });
             $('f-month').addEventListener('change', function (e) { state.month = e.target.value; renderAll(); });
-            $('bank-refresh-btn').addEventListener('click', function () { loadStats(true); });
+            $('bank-refresh-btn').addEventListener('click', function () { state.donors = null; loadStats(true); });
+
+            // Donor list
+            $('donor-load-btn').addEventListener('click', loadDonors);
+            var searchTimer;
+            $('donor-search').addEventListener('input', function () {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(function () { state.donorShown = DONOR_PAGE; renderDonors(); }, 150);
+            });
+            $('donor-sort').addEventListener('change', function () { state.donorShown = DONOR_PAGE; renderDonors(); });
+            $('donor-only').addEventListener('change', function () { state.donorShown = DONOR_PAGE; renderDonors(); });
+            $('donor-more').addEventListener('click', function () { state.donorShown += DONOR_PAGE; renderDonors(); });
+
+            // Settings
             $('rule-add-btn').addEventListener('click', function () {
                 state.rules.push(['', '', '']);
                 renderRules();
@@ -1528,21 +1498,18 @@
             $('rules-save-btn').addEventListener('click', saveRules);
             $('acc-save-btn').addEventListener('click', saveAccounts);
 
-            document.querySelectorAll('.table-toggle[data-table]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    var t = $(btn.getAttribute('data-table'));
-                    t.hidden = !t.hidden;
-                    btn.textContent = t.hidden ? 'Visa som tabell' : 'Dölj tabellen';
-                });
-            });
+            K.wireTableToggles();
 
             var resizeTimer;
             window.addEventListener('resize', function () {
                 clearTimeout(resizeTimer);
-                resizeTimer = setTimeout(function () { if (state.stats && !$('bank-stats').hidden) { renderFlow(); renderBalance(); } }, 150);
+                resizeTimer = setTimeout(function () {
+                    if (state.stats && state.view === 'dash' && !$('bank-stats').hidden) { renderFlow(); renderSwish(); renderBalance(); }
+                }, 150);
             });
 
-            if (!sessionStorage.getItem(PASSWORD_KEY)) {
+            applyRoute();
+            if (!K.hasPassword()) {
                 feedback('bank-stats-feedback', 'Logga in på nytt i /admin/ för att ladda bankdata.', 'error');
                 return;
             }
